@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de abrangência SENAI Goiás</title>
+<meta name="claude:search" content="Mapa interativo de Goiás com os 246 municípios coloridos pelas 16 áreas de abrangência de atendimento do SENAI. Filtros por região, unidade e cidade atualizam cards com indicadores do IBGE, indústrias cadastradas e atendidas por CNPJ, competências das unidades e uma visão de oportunidades em bolhas. Visual institucional do Sistema FIEG em azul, laranja e branco. Também conhecido como painel de cobertura territorial ou geomarketing.">
+<style>
+@font-face{font-family:"Neo Sans Pro";src:url("fonts/NeoSansPro-Light.woff2") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Neo Sans Pro";src:url("fonts/NeoSansPro-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Neo Sans Pro";src:url("fonts/NeoSansPro-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Neo Sans Pro";src:url("fonts/NeoSansPro-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Neo Sans Pro";src:url("fonts/NeoSansPro-Black.woff2") format("woff2");font-weight:800;font-display:swap}
+:root{
+  /* Sistema FIEG: fundo branco, azul institucional em painéis inclinados, laranja SENAI como destaque. Layout: filtros | mapa | cards. */
+  --azul:#164194; --azul-claro:#008bd2; --laranja:#e84910; --verde:#52ae32; --agua:#6cc2ba;
+  --texto:#6d6e71; --descritor:#58595b; --forte:#231f20; --fundo:#fff;
+  --linha:#e3e7ee; --mapa:#f7f9fc; --suave:#f5f7fb;
+  --font:"Neo Sans Pro","Neo Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.ugrp{font:700 11px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--azul);margin:14px 0 8px}
+.ucards{display:grid;gap:8px}
+.ucard{display:grid;gap:7px;text-align:left;width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:10px;background:#fff;font-family:var(--font);color:var(--texto);cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+.ucard:hover{border-color:#9bbbe6;background:#f7f9fd}
+.ucard.on{border-color:var(--azul);box-shadow:0 0 0 2px rgba(22,65,148,.14);background:#f2f6fc}
+.ucard .un{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ucard .un b{font:700 14px/1.2 var(--font);color:var(--azul)}
+.ucard .un em{font:700 18px/1 var(--font);font-style:normal;color:var(--azul)}
+.ucard .um{display:grid;grid-template-columns:96px 1fr 38px;align-items:center;gap:8px;font:500 12px/1.2 var(--font)}
+.ucard .um small{display:block;font:400 10.5px/1.2 var(--font);color:#8a8b8e}
+.ucard .um strong{text-align:right;font:700 12px/1 var(--font);color:var(--azul)}
+.ucard .bar{height:6px;background:var(--suave);border-radius:999px;overflow:hidden;display:block}
+.ucard .bar i{display:block;height:100%;background:#9bbbe6;border-radius:999px}
+.ucard .bar i.g{background:#6fbf55}
+.ucard .ut{font:400 11px/1.35 var(--font);color:#6d6e71;border-top:1px dashed var(--linha);padding-top:6px}
+#map.prev .bub{opacity:.28;transition:opacity .15s}
+#map.prev .bub.hit{opacity:1}
+
+</style>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:400 15px/19px var(--font);color:var(--texto);background:var(--fundo);display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--azul-claro);outline-offset:2px}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* Cabeçalho */
+.hdr{flex:none;height:76px;display:flex;align-items:center;gap:20px;padding:0 0 0 24px;position:relative;overflow:hidden;border-bottom:1px solid var(--linha)}
+.hdr .logo{height:36px;width:auto;display:block}
+.hdr .sep{width:1px;height:34px;background:var(--linha)}
+.hdr h1{margin:0;font:400 24px/28px var(--font);color:var(--azul);text-wrap:balance}
+.hdr .tag{margin:2px 0 0;font:300 14px/18px var(--font);color:var(--descritor)}
+.band{margin-left:auto;align-self:stretch;position:relative;display:flex;align-items:center;gap:30px;padding:0 44px 0 64px;color:#fff;isolation:isolate}
+.band::before{content:"";position:absolute;inset:-14px -60px -14px 0;background:var(--azul);transform:skewX(-10deg);border-radius:16px;z-index:-1}
+.band::after{content:"";position:absolute;top:-14px;bottom:-14px;left:-30px;width:18px;background:var(--azul-claro);transform:skewX(-10deg);border-radius:16px;z-index:-2}
+.band div{display:flex;flex-direction:column}
+.band b{font:700 24px/26px var(--font)}
+.band span{font:500 12px/15px var(--font);opacity:.85}
+
+/* Grade principal */
+main{flex:1;min-height:0;display:grid;grid-template-columns:292px minmax(0,1fr) 420px}
+.col{min-height:0;overflow:auto}
+.filters{padding:20px 20px 28px;border-right:1px solid var(--linha)}
+.panel{padding:0 22px 28px;border-left:1px solid var(--linha);background:#fff}
+.sec{margin:0 0 8px;font:700 12px/15px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--azul)}
+.fgroup{margin-bottom:22px}
+.fhead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.fhead .sec{margin:0}
+.pk{padding:4px 4px 4px 10px;background:#eaf0fb;border-color:var(--azul);color:var(--forte)}
+.pk button{border:0;background:transparent;width:20px;height:20px;border-radius:50%;line-height:1;font-size:15px;color:var(--azul)}
+.pk button:hover{background:#fff}
+#picks{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.link{background:none;border:0;padding:0;color:var(--azul-claro);font:500 12px/15px var(--font);text-decoration:underline;text-underline-offset:2px}
+.link:hover{color:var(--azul)}
+
+/* Cidade */
+.search{position:relative}
+.search input{width:100%;height:42px;padding:0 38px 0 14px;border:1.5px solid #c9d1de;border-radius:10px;background:#fff;color:var(--forte)}
+.search input::placeholder{color:#8c8e92}
+.search input:focus{border-color:var(--azul);outline:0;box-shadow:0 0 0 3px rgba(22,65,148,.15)}
+.search .x{position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--descritor);font-size:18px;line-height:1;display:none}
+.search.has .x{display:block}
+.search .x:hover{background:var(--suave)}
+.sugg{position:absolute;left:0;right:0;top:46px;z-index:20;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--linha);border-radius:10px;box-shadow:0 10px 28px rgba(22,65,148,.16);max-height:260px;overflow:auto;display:none}
+.sugg.open{display:block}
+.sugg li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--forte)}
+.sugg li small{margin-left:auto;color:var(--texto);font-size:12px}
+.sugg li[aria-selected="true"],.sugg li:hover{background:var(--suave)}
+.dot{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c,#999)}
+.dot.sh{background:repeating-linear-gradient(135deg,var(--c1) 0 3px,var(--c2) 3px 6px)}
+
+/* Unidade */
+.sel{position:relative}
+.sel select{width:100%;height:42px;padding:0 36px 0 14px;border:1.5px solid #c9d1de;border-radius:10px;background:#fff;color:var(--forte);appearance:none;-webkit-appearance:none}
+.sel::after{content:"";position:absolute;right:15px;top:16px;width:7px;height:7px;border-right:2px solid var(--azul);border-bottom:2px solid var(--azul);transform:rotate(45deg);pointer-events:none}
+.sel select:focus{border-color:var(--azul);outline:0;box-shadow:0 0 0 3px rgba(22,65,148,.15)}
+
+/* Regiões */
+.regs{display:flex;flex-direction:column;gap:2px}
+.reg{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border:1.5px solid transparent;border-radius:9px;background:transparent;text-align:left;color:var(--forte);min-height:34px}
+.reg:hover{background:var(--suave)}
+.reg[aria-pressed="true"]{background:#eaf0fb;border-color:var(--azul)}
+.reg .dot{width:14px;height:14px;border-radius:4px}
+.reg .nm{flex:1;min-width:0;font-weight:500}
+.reg .ct{font:500 12px/15px var(--font);color:var(--texto)}
+.hint{margin:10px 2px 0;font:400 12px/16px var(--font);color:var(--texto)}
+.result{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 22px;padding:12px 14px;background:var(--azul);color:#fff;border-radius:12px}
+.result b{font:700 26px/28px var(--font)}
+.result span{font:500 13px/16px var(--font)}
+.result .link{color:#fff}
+
+/* Mapa */
+.mapcol{position:relative;background:var(--mapa);min-width:0;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none}
+#map.drag{cursor:grabbing}
+.mp{stroke:#fff;stroke-width:.9;vector-effect:non-scaling-stroke;transition:opacity .25s,fill .25s;cursor:pointer}
+.mp.off{fill:#edf0f5!important;opacity:.9}
+#map.opp .mp:not(.off){fill-opacity:.38}
+#map.opp .mp.off{fill:#f1f3f7!important}
+.mp:hover{stroke:var(--forte);stroke-width:1.6}
+.mp.sel{stroke:var(--forte);stroke-width:2.4}
+.mlabel{font:700 11px var(--font);fill:var(--forte);paint-order:stroke;stroke:#fff;stroke-width:3.2px;stroke-linejoin:round;pointer-events:none;text-anchor:middle}
+.pin circle.o{fill:#fff;stroke:var(--azul);stroke-width:2}
+.pin circle.i{fill:var(--laranja)}
+.pin{cursor:pointer}
+.dflabel{font:italic 500 11px var(--font);fill:#8590a5;pointer-events:none}
+.pin text{font:700 11px var(--font);fill:var(--azul);paint-order:stroke;stroke:#fff;stroke-width:3.2px;stroke-linejoin:round;pointer-events:none}
+.pin.active circle.o{stroke:var(--laranja);stroke-width:3}
+.tools{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.tools button{width:38px;height:38px;border:0;border-radius:10px;background:#fff;color:var(--azul);font:500 20px/1 var(--font);box-shadow:0 2px 8px rgba(22,65,148,.18);display:grid;place-items:center}
+.tools button:hover{background:#eaf0fb}
+.tools button[aria-pressed="true"]{background:var(--azul);color:#fff}
+.tools svg{width:18px;height:18px}
+.maptitle{position:absolute;left:16px;top:14px;z-index:5;max-width:calc(100% - 90px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.chip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:7px 12px;background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(22,65,148,.14);font:500 13px/16px var(--font);color:var(--forte)}
+.chip b{color:var(--azul)}
+.tip{position:absolute;z-index:30;pointer-events:none;background:var(--forte);color:#fff;border-radius:10px;padding:9px 12px;font:500 13px/17px var(--font);max-width:260px;display:none;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.tip b{display:block;font:700 15px/19px var(--font);margin-bottom:2px}
+.tip .r{display:flex;align-items:center;gap:7px;opacity:.95}
+.tip .m{display:flex;justify-content:space-between;gap:16px;opacity:.85}
+.legendnote{position:absolute;left:16px;bottom:12px;z-index:5;font:400 12px/15px var(--font);color:var(--descritor);background:rgba(255,255,255,.88);padding:6px 10px;border-radius:8px}
+
+/* Painel de cards */
+.eyebrow{margin:0;font:700 12px/15px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--laranja)}
+.ptitle{margin:4px 0 0;font:400 28px/32px var(--font);color:var(--azul);text-wrap:balance}
+.psub{margin:6px 0 0;font:300 15px/20px var(--font);color:var(--descritor)}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--suave);border:1px solid var(--linha);border-radius:999px;font:500 12px/15px var(--font);color:var(--descritor)}
+.blk{padding:18px 0 4px;border-top:1px solid var(--linha);margin-top:18px}
+.blk>.sec{margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}
+.kpi{min-width:0}
+.kpi[data-k]{cursor:pointer;border-radius:10px;padding:6px 8px;margin:-6px -8px;border:1.5px solid transparent;transition:background .15s,border-color .15s}
+.kpi[data-k]:hover{background:var(--suave)}
+.kpi[data-k].on{background:#eaf0fb;border-color:var(--azul)}
+.kpi[data-k]{position:relative}
+.kpi[data-k] .l::after{content:"colorir mapa";position:absolute;right:8px;top:7px;font:500 10px/12px var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--azul-claro);opacity:0;transition:opacity .15s}
+.kpi[data-k]:hover .l::after{opacity:1}
+.kpi[data-k].on .l::after{content:"no mapa";opacity:1;color:var(--azul)}
+.mcard .kpi[data-k]:hover{background:rgba(255,255,255,.10)}
+.mcard .kpi[data-k].on{background:rgba(255,255,255,.16);border-color:#fff}
+.mcard .kpi[data-k] .l::after{color:#bfe3f7}
+.mcard .kpi[data-k].on .l::after{color:#fff}
+.row.hl{background:#eaf0fb;box-shadow:inset 0 0 0 1.5px var(--azul)}
+.mp.hl{stroke:var(--forte);stroke-width:2.4}
+.mleg{position:absolute;left:16px;bottom:50px;z-index:6;background:rgba(255,255,255,.96);border-radius:12px;padding:10px 14px 12px;box-shadow:0 2px 10px rgba(22,65,148,.16);min-width:250px;max-width:calc(100% - 90px);display:none}
+.mleg.on{display:block}
+.mleg .t{display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 13px/16px var(--font);color:var(--azul);margin-bottom:8px}
+.mleg .t button{border:0;background:none;padding:0;color:var(--azul-claro);font:500 12px/15px var(--font);text-decoration:underline;text-underline-offset:2px}
+.mleg .sw{display:flex;gap:2px}
+.mleg .sw i{flex:1;height:12px;display:block}
+.mleg .sw i:first-child{border-radius:6px 0 0 6px}.mleg .sw i:last-child{border-radius:0 6px 6px 0}
+.mleg .rg{display:flex;justify-content:space-between;margin-top:6px;font:500 12px/15px var(--font);color:var(--descritor)}
+.kpi .l{font:400 13px/16px var(--font);color:var(--descritor)}
+.kpi .l i{font-style:normal;color:var(--texto)}
+.kpi .n{margin-top:3px;font:700 26px/30px var(--font);color:var(--azul);font-variant-numeric:tabular-nums}
+.kpi .n .u{margin-left:4px;font:500 13px/16px var(--font);color:var(--texto)}
+.kpi .n.sm{font-size:22px}
+.kpi.wide{grid-column:1/-1}
+.rk{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font:700 11px/14px var(--font);vertical-align:3px;background:var(--suave);color:var(--descritor);border:1px solid var(--linha);white-space:nowrap}
+.rk.hi{background:var(--laranja);color:#fff;border-color:var(--laranja)}
+.stack{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;background:var(--linha)}
+.stack span{display:block;height:100%;min-width:2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font:400 13px/16px var(--font);color:var(--descritor)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.seg{display:inline-flex;padding:3px;background:var(--suave);border:1px solid var(--linha);border-radius:10px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:7px;font:500 12px/15px var(--font);color:var(--descritor)}
+.seg button[aria-pressed="true"]{background:var(--azul);color:#fff}
+.rows{display:flex;flex-direction:column;gap:2px;margin-top:12px}
+.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:transparent;text-align:left}
+.row:hover{background:var(--suave)}
+.row .nm{display:flex;align-items:center;gap:8px;min-width:0;color:var(--forte);font-weight:500}
+.row .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .bar{height:8px;background:var(--suave);border-radius:999px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--azul-claro);border-radius:999px}
+.row .val{font:700 13px/16px var(--font);color:var(--azul);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.thead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Card do município (painel azul inclinado) */
+.mcard{position:relative;color:#fff;border-radius:16px;padding:20px 20px 12px;background:var(--azul);overflow:hidden;isolation:isolate}
+.mcard::after{content:"";position:absolute;right:-34px;top:-20px;bottom:-20px;width:92px;background:rgba(0,139,210,.55);transform:skewX(-10deg);border-radius:16px;z-index:-1}
+.mcard .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mcard .eyebrow{color:#ffb59a}
+.mcard h2{margin:2px 0 0;font:700 30px/34px var(--font);text-wrap:balance}
+.back{flex:none;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font:500 12px/15px var(--font);white-space:nowrap}
+.back:hover{background:rgba(255,255,255,.14)}
+.mtags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.mtag{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);font:500 12px/15px var(--font)}
+.mtag .dot{width:10px;height:10px;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+.mcard .blk{border-top:1px solid rgba(255,255,255,.22);margin-top:16px}
+.mcard .blk>.sec{color:#bfd0f3}
+.mcard .kpi .l,.mcard .kpi .l i{color:#c9d7f5}
+.mcard .kpi .n{color:#fff}
+.mcard .kpi .n .u{color:#c9d7f5}
+.mcard .rk{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}
+.mcard .rk.hi{background:var(--laranja);border-color:var(--laranja)}
+.mcard .stack{background:rgba(255,255,255,.18)}
+.mcard .leg{color:#dbe5fa}
+.ctx{margin-top:16px;padding:14px 16px;background:var(--suave);border-radius:12px;border:1px solid var(--linha)}
+.ctx p{margin:0 0 8px;font:400 14px/19px var(--font);color:var(--descritor)}
+.ctx p b{color:var(--azul)}
+.ctx p:last-of-type{margin-bottom:12px}
+.btn{border:0;border-radius:999px;padding:9px 16px;background:var(--azul);color:#fff;font:700 13px/16px var(--font)}
+.btn:hover{background:#0f3278}
+.cap{margin-top:12px;font:400 13px/18px var(--font);color:#dbe5fa}
+
+
+/* Abas, indústrias e competências */
+.tabs{position:sticky;top:0;z-index:4;display:flex;gap:2px;padding:12px 0 0;margin:0 0 18px;background:#fff;border-bottom:1px solid var(--linha)}
+.tabs button{flex:1;border:0;background:none;padding:10px 6px 11px;font:700 13px/16px var(--font);color:var(--descritor);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--azul)}
+.tabs button[aria-selected="true"]{color:var(--azul);border-bottom-color:var(--laranja)}
+.ctrl .full{flex:1 0 100%}.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px}
+.cl{display:block;margin-bottom:4px;font:500 11px/14px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--texto)}
+.pbar{height:8px;margin-top:14px;background:#f6e6b8;border-radius:999px;overflow:hidden}
+.pbar i{display:block;height:100%;background:#6fbf55;border-radius:999px}
+.srow{grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) 52px 38px}
+.srow .val{min-width:0}
+.val small{display:block;font:500 11px/13px var(--font);color:var(--texto)}
+.row.static{cursor:default}.row.static:hover{background:transparent}
+.bar2{position:relative;height:8px;background:var(--suave);border-radius:999px;overflow:hidden}
+.bar2 i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.bar2 .c{background:#f3c25b}.bar2 .a{background:#6fbf55}
+.star{font-style:normal;color:var(--laranja);margin-left:4px}
+.lv{display:block;padding:3px 0;border-radius:999px;font:700 10px/12px var(--font);text-align:center}
+.lv.r{background:var(--azul);color:#fff}.lv.p{background:#dbe6f7;color:var(--azul)}.lv.x{background:#fdeee6;color:#b5461c}.lv.n{background:var(--suave);color:var(--texto)}
+.clsl{display:flex;flex-direction:column;margin-top:10px}
+.clsl div{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:6px 0}
+.clsl i{width:12px;height:12px;border-radius:4px;display:block}
+.clsl b{display:block;font:500 14px/17px var(--font);color:var(--forte)}
+.clsl small{display:block;font:400 12px/15px var(--font);color:var(--texto)}
+.clsl em{font:700 15px/18px var(--font);color:var(--azul);font-style:normal;font-variant-numeric:tabular-nums}
+.fonte{margin-top:22px;padding-top:14px;border-top:1px solid var(--linha)}
+.mx{margin-top:12px;border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+.mh,.mr{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),30px) 42px;align-items:center}
+.mh{background:var(--suave);height:78px;padding:0 6px 8px 10px;align-items:end}
+.uh{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;height:66px;white-space:nowrap;font:500 11px/13px var(--font);color:var(--descritor)}
+.uh b{font-weight:500}
+.mh .st{font:500 10px/12px var(--font);color:var(--texto);text-align:center}
+.mr{padding:7px 6px 7px 10px;border-top:1px solid var(--linha)}
+.mn{min-width:0;font:500 13px/16px var(--font);color:var(--forte)}
+.mn small{display:block;font:400 11px/14px var(--font);color:var(--texto)}
+.mc{display:grid;place-items:center}
+i.dr,i.dp{display:inline-block;width:12px;height:12px;border-radius:50%}
+i.dr{background:var(--azul)}i.dp{background:#9db7de}
+.st{display:grid;place-items:center}
+.st u{display:block;width:12px;height:12px;border-radius:4px}
+.rules{margin:10px 0 0;padding:0;list-style:none;counter-increment:r;display:flex;flex-direction:column;gap:10px}
+.rules li{position:relative;padding-left:30px;font:400 14px/19px var(--font);color:var(--descritor);counter-increment:r}
+.rules li::before{content:counter(r);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--azul);color:#fff;font:700 11px/20px var(--font);text-align:center}
+.rules b{color:var(--forte);font-weight:500}
+.vsw{display:inline-flex;align-self:flex-start;gap:2px;padding:4px;background:#fff;border-radius:999px;box-shadow:0 2px 10px rgba(22,65,148,.16);pointer-events:auto}
+.vsw button{border:0;background:none;padding:8px 16px;border-radius:999px;font:700 13px/16px var(--font);color:var(--descritor)}
+.vsw button[aria-pressed="true"]{background:var(--azul);color:#fff}
+.vsw button:not([aria-pressed="true"]):hover{background:var(--suave)}
+.mleg,.oleg{bottom:16px;left:auto;right:16px}
+.oleg{position:absolute;z-index:6;display:none;width:290px;max-width:calc(100% - 32px);padding:10px 14px 12px;background:rgba(255,255,255,.96);border-radius:12px;box-shadow:0 2px 10px rgba(22,65,148,.16)}
+.oleg.on{display:block}
+.oleg .t{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font:700 13px/16px var(--font);color:var(--azul)}
+.oleg .ol{display:flex;flex-direction:column;gap:6px;font:500 12px/15px var(--font);color:var(--descritor)}
+.oleg .ol i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;margin-right:8px}
+.oleg .ol i.bc{background:rgba(243,194,91,.7);border:1px solid #e0a124}
+.oleg .ol i.ba{background:#5db84a}
+.oleg p{margin:8px 0 0;font:400 11px/14px var(--font);color:var(--texto)}
+#map .bc{fill:#f3c25b;fill-opacity:.58;stroke:#dc9d1c;stroke-width:1.1}
+#map .ba.big{fill-opacity:.8}
+#map .ba{fill:#5db84a;fill-opacity:.92;stroke:#fff;stroke-width:1}
+#map .bl{font:700 11px var(--font);fill:var(--forte);text-anchor:middle;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:2.4px}
+#map .bn{font:500 11px var(--font);fill:var(--forte);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px}
+#map .bub{pointer-events:none}
+
+/* Rodapé */
+.foot{flex:none;display:flex;flex-direction:column}
+.src{padding:8px 24px;font:400 12px/16px var(--font);color:var(--descritor);border-top:1px solid var(--linha);background:#fff}
+.faixa{display:flex;gap:10px;padding:0 24px;background:#fff}
+.faixa i{flex:1;height:10px;border-radius:6px 6px 0 0;display:block}
+
+@media (max-width:1180px){
+  body{overflow:auto;display:block}
+  main{display:flex;flex-direction:column}
+  .col{overflow:visible}
+  .mapcol{height:58vh;min-height:380px;order:-1}
+  .filters,.panel{border:0}
+  .band{display:none}
+  .hdr{padding-right:16px}
+}
+@media (max-width:520px){
+  .hdr .logo{height:28px}.hdr h1{font-size:19px;line-height:22px}.hdr .tag{display:none}.hdr .sep{display:none}
+  .grid3{grid-template-columns:1fr 1fr}
+  .ptitle{font-size:24px;line-height:28px}
+  .chip{font-size:12px;padding:6px 10px}
+  .oleg p{display:none}.oleg{width:230px;padding:8px 12px}.oleg .t{margin-bottom:6px}.vsw button{padding:7px 12px}
+}
+
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 1 auto;font-size:11.5px;padding:10px 4px 11px;white-space:nowrap;min-width:0}
+.vsw button{padding:8px 14px}
+.blk .cl,.exp .cl{display:block;margin:12px 0 6px;font:700 10.5px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--texto)}
+.seg.wrap{flex-wrap:wrap}
+.ucard .un b small{display:block;margin-top:2px;font:400 11px/13px var(--font);color:#6d6e71}
+.row .val small{white-space:nowrap}
+.trow{grid-template-columns:28px minmax(0,1fr) 116px;gap:10px;padding:8px}
+.trow .pos{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--font);color:#fff}
+.pos.com{background:#0aa5c2}.pos.sem{background:#d6247f}
+.trow .tn{display:flex;flex-direction:column;min-width:0}
+.trow .tn b{font:600 13px/16px var(--font);color:var(--forte);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .tn small{font:400 11px/14px var(--font);color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdet{margin:2px 0 10px;padding:12px 14px;background:#f4f7fc;border-radius:10px;display:grid;gap:7px}
+.tdet .tl{display:flex;justify-content:space-between;gap:14px;font:400 12px/16px var(--font);color:var(--texto)}
+.tdet .tl b{font-weight:600;color:var(--forte);text-align:right}
+.tdet .tl.col{flex-direction:column;gap:3px}.tdet .tl.col b{text-align:left}
+.tdet em{font-style:normal;color:var(--azul)}
+.tdet .tact{display:flex;gap:18px;margin-top:2px}
+#map .tbg{pointer-events:auto}
+#map .tb{stroke:#fff;stroke-width:1.5;cursor:pointer;fill-opacity:.9}
+#map .tb.com{fill:#0aa5c2}#map .tb.sem{fill:#d6247f}
+#map .tb.sel{stroke:var(--forte);stroke-width:3}
+#map .tbg .bl{pointer-events:none;fill:#fff;stroke:rgba(0,0,0,.28);stroke-width:2.2px}
+.oleg .ol i.bs{background:#d6247f;border-color:#d6247f}
+.btn-exp{width:100%;border:0;border-radius:10px;padding:13px 16px;background:var(--laranja);color:#fff;font:700 14px/18px var(--font);cursor:pointer;transition:filter .15s}
+.btn-exp:hover:not(:disabled){filter:brightness(1.08)}.btn-exp:disabled{opacity:.65;cursor:wait}
+.expmsg{margin:10px 0 0;font:500 12px/16px var(--font);color:var(--texto)}.expmsg.ok{color:#3f8a2b}.expmsg.err{color:#c0392b}
+.stack button{display:block;height:100%;min-width:3px;border:0;padding:0;cursor:pointer;transition:opacity .15s,transform .15s}
+.stack button:hover{filter:brightness(1.08)}
+.stack.has button:not(.on){opacity:.3}
+.leg button.lgi{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:none;padding:3px 8px;margin:-3px -8px;border-radius:999px;font:inherit;color:inherit;cursor:pointer}
+.leg button.lgi:hover{background:rgba(22,65,148,.07)}
+.leg button.lgi.on{border-color:currentColor;font-weight:700}
+.vadet{margin-top:14px;padding:12px 14px 14px;border-radius:12px;background:#f4f7fc;border-left:5px solid var(--c)}
+.vadet .vh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}
+.vadet .vh b{font:700 14px/18px var(--font);color:var(--azul)}.vadet .vh span{font:500 12px/15px var(--font);color:var(--texto)}
+.vadet .kpi{background:#fff;box-shadow:none}
+.vadet .sub{font:400 11px/14px var(--font);color:var(--texto);margin-top:2px}
+.vahint,.vanote{margin:10px 0 0;font:400 11.5px/15px var(--font);color:var(--texto)}
+.mcard .vadet{background:rgba(255,255,255,.14);border-left-color:var(--c)}.mcard .vadet .vh b,.mcard .vadet .vh span,.mcard .vadet .sub,.mcard .vahint,.mcard .vanote{color:#fff}
+.mcard .vadet .kpi{background:rgba(255,255,255,.12)}.mcard .leg button.lgi{color:#fff}.mcard .leg button.lgi:hover{background:rgba(255,255,255,.14)}
+
+.prow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm val" "bar bar";row-gap:5px;padding:8px}
+.prow .nm{grid-area:nm;align-items:flex-start}.prow .nm span{white-space:normal;line-height:16px}
+.prow .bar2{grid-area:bar}.prow .val{grid-area:val}
+.trow .tn{justify-self:stretch}
+button.kpi{background:none;border:1.5px solid transparent;font:inherit;color:inherit;padding:6px 8px;margin:-6px -8px;border-radius:10px;transition:background .15s}button.kpi:hover{background:var(--suave)}.stack span[data-tst]:hover{filter:brightness(.92)}
+[data-bm]{cursor:pointer}.kpi[data-bm]{border:1.5px solid transparent;border-radius:10px;padding:6px 8px;margin:-6px -8px;transition:background .15s}.kpi[data-bm]:hover,.kpi[data-hl]:hover{background:var(--suave)}.kpi[data-bm][aria-pressed=true]{background:#eaf0fb;border-color:var(--azul)}.rows>div[data-bm][aria-pressed=true]{background:#eaf0fb;border-radius:8px}.kpi[data-hl]{border-radius:10px;padding:6px 8px;margin:-6px -8px}
+.edot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.rel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.relb{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;text-align:left;background:#fff;border:1.5px solid var(--linha);border-radius:12px;padding:10px;font:inherit;color:inherit;cursor:pointer;transition:background .15s,border-color .15s}.relb:hover:not(:disabled){background:var(--suave)}.relb.on{background:#eaf0fb;border-color:var(--azul)}.relb:disabled{opacity:.45;cursor:not-allowed}.relb i{width:10px;height:10px;border-radius:50%}.relb b{display:block;font:700 13px/1.2 var(--font)}.relb small{display:block;font:500 11px/1.25 var(--font);color:#6b7a90;margin-top:2px}.relb em{font:700 16px/1 var(--font);font-style:normal;color:var(--forte)}@media(max-width:520px){.rel{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <img class="logo" src="senai.svg" alt="SENAI">
+  <div class="sep" aria-hidden="true"></div>
+  <div>
+    <h1>Mapa de abrangência SENAI Goiás</h1>
+    <p class="tag">Áreas de atendimento por unidade, com indicadores do IBGE para cada município</p>
+  </div>
+  <div class="band" aria-label="Resumo da abrangência">
+    <div><b id="hN">246</b><span>municípios</span></div>
+    <div><b id="hR">16</b><span>áreas de abrangência</span></div>
+    <div><b id="hP">7,06 mi</b><span>habitantes (Censo 2022)</span></div>
+  </div>
+</header>
+
+<main>
+  <aside class="col filters" aria-label="Filtros">
+    <div class="result" aria-live="polite"><div><b id="rCount">246</b><br><span id="rLabel">municípios na seleção</span></div><button class="link" id="clearAll" type="button">Limpar filtros</button></div>
+
+    <div class="fgroup">
+      <div class="fhead"><h2 class="sec">Cidade</h2></div>
+      <div class="search" id="searchBox">
+        <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" autocomplete="off" placeholder="Buscar município" aria-label="Buscar município">
+        <button class="x" id="qx" type="button" aria-label="Limpar cidade">×</button>
+        <ul class="sugg" id="sugg" role="listbox"></ul>
+      </div>
+      <div id="picks"></div>
+      <p class="hint">Escolha vários municípios aqui ou clicando no mapa. Clique de novo para remover.</p>
+    </div>
+
+    <div class="fgroup">
+      <div class="fhead"><h2 class="sec">Unidade</h2></div>
+      <div class="sel"><select id="unit" aria-label="Unidade de atendimento"></select></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="fhead"><h2 class="sec">Região de abrangência</h2><button class="link" id="regAll" type="button">Todas</button></div>
+      <div class="regs" id="regs"></div>
+      <p class="hint">Marque uma ou mais regiões. Sem marcação, o mapa mostra todas.</p>
+    </div>
+  </aside>
+
+  <section class="col mapcol" aria-label="Mapa de Goiás">
+    <div class="maptitle"><div class="vsw" role="group" aria-label="Visão do mapa"><button type="button" data-v="abr" aria-pressed="true">Abrangência</button><button type="button" data-v="opp" aria-pressed="false">Oportunidades</button><button type="button" data-v="top" aria-pressed="false">100+</button></div><div class="chip" id="mapChip"></div></div>
+    <svg id="map" role="img" aria-label="Mapa dos municípios de Goiás coloridos por região de abrangência do SENAI">
+      <defs>
+        <pattern id="shared" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="7" height="7" fill="#629a4f"/><rect width="3.5" height="7" fill="#b6456e"/>
+        </pattern>
+      </defs>
+      <g id="vp"><path id="stateOutline" fill="none" stroke="#164194" stroke-opacity=".55" stroke-width="1.6" vector-effect="non-scaling-stroke"/><g id="muns"></g><g id="bub"></g><g id="labels"></g><g id="pins"></g><text id="dfLabel" class="dflabel" text-anchor="middle">Distrito Federal</text></g>
+    </svg>
+    <div class="tools">
+      <button id="zin" type="button" aria-label="Aproximar">+</button>
+      <button id="zout" type="button" aria-label="Afastar">−</button>
+      <button id="zfit" type="button" aria-label="Enquadrar seleção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="zpins" type="button" aria-pressed="true" aria-label="Mostrar unidades" title="Mostrar unidades"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5Z"/></svg></button>
+    </div>
+    <div class="mleg" id="mleg"></div>
+    <div class="oleg" id="oleg"></div>
+    <div class="tip" id="tip"></div>
+  </section>
+
+  <aside class="col panel" id="panel" aria-live="polite" aria-label="Indicadores da seleção"></aside>
+</main>
+
+<footer class="foot">
+  <div class="src">Fonte: IBGE (Censo 2022, Estimativas 2026, PIB dos Municípios 2023, Cadastro Central de Empresas 2024); base de indústrias de Goiás (58.334 CNPJs); vendas SESI/SENAI 2025–2026, cruzadas por CNPJ; matriz de competências SENAI (nov/2026) e planilha de abrangência do SENAI Goiás.</div>
+  <div class="faixa" aria-hidden="true"><i style="background:#008bd2"></i><i style="background:#52ae32"></i><i style="background:#e84910"></i><i style="background:#6cc2ba"></i></div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var COLORS={
+ "Região Metropolitana":"#8fa8e0","Minaçu":"#f2a58a","Unidigital / Unidades Móveis":"#d3d8df","Goianésia":"#a6d68f",
+ "Catalão":"#f4d27a","Roberto Mange":"#b4d4f7","Rio Verde":"#78c4a8","Barro Alto":"#c9a9dc","Niquelândia":"#ee9fbc",
+ "Itumbiara":"#cdb3a4","Jataí":"#aaa6e6","Luziânia":"#f8c8a0","Quirinópolis":"#d3e8ac","Aparecida / Charuri":"#7fd3e6",
+ "Mineiros":"#e69494","Senador Canedo":"#b8a0e2","Goianésia / Niquelândia":"url(#shared)"
+};
+var SHARED="Goianésia / Niquelândia";
+var CAPUNITS=["FATESG","Ítalo Bologna","Paulo Vargas (Canaã)","Jd. Colorado"];
+var SEATS={"Catalão":"Catalão","Itumbiara":"Itumbiara","Rio Verde":"Rio Verde","Jataí":"Jataí","Luziânia":"Luziânia","Quirinópolis":"Quirinópolis","Mineiros":"Mineiros","Senador Canedo":"Senador Canedo","Goianésia":"Goianésia","Niquelândia":"Niquelândia","Minaçu":"Minaçu","Barro Alto":"Barro Alto","Roberto Mange":"Anápolis","Aparecida / Charuri":"Aparecida de Goiânia"};
+var VAC={serv:"#6cc2ba",ind:"#e84910",adm:"#8fa3d4",agro:"#52ae32"};
+var VAN={serv:"Serviços",ind:"Indústria",adm:"Adm. pública",agro:"Agropecuária"};
+
+var $=function(s){return document.querySelector(s)};
+var REGCOUNT=0,munis=[],byCode={},byName={},meta={},GOPIB=0,GOPOP=0;
+var S={regions:new Set(),unit:"",picks:[],list:"pop",metric:"",view:"abr",tab:"perfil",ent:"senai",year:"all",setor:0,uex:"",vaSel:"",area:"all",grp:"b2b",grain:"mun",allSetores:false,allUnits:false,allMatrix:false,prevTab:""};
+var RAMP=["#eef3fb","#d9e5f7","#bcd2f0","#9bbbe6","#7aa1d8","#5a86c9"];
+var METRICS={
+ pop:["População · Censo 2022",function(v){return fmt(v)}],est:["Estimativa de população · 2026",function(v){return fmt(v)}],
+ dom:["Domicílios · Censo 2022",function(v){return fmt(v)}],area:["Área",function(v){return fmt(v)+" km²"}],
+ dens:["Densidade demográfica",function(v){return fmt(v,1)+" hab/km²"}],cresc:["Crescimento anual 2010–2022",function(v){return fmt(v,2)+"%"}],
+ alf:["Alfabetização · 15 anos ou mais",function(v){return fmt(v,1)+"%"}],pib:["PIB · 2023",function(v){var x=money(v);return x.v+" "+x.u}],
+ pc:["PIB per capita · 2023",function(v){return "R$ "+fmt(v)}],emp:["Empresas · 2024",function(v){return fmt(v)}],
+ po:["Pessoal ocupado · 2024",function(v){return fmt(v)}],sm:["Salário médio · 2024",function(v){return fmt(v,1)+" s.m."}]
+};
+var UNITS={}; // id -> {label, regions[], seat}
+
+function fmt(n,d){return n.toLocaleString("pt-BR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function money(v){ if(v>=1e9)return {v:"R$ "+fmt(v/1e9,1),u:"bi"}; if(v>=1e6)return {v:"R$ "+fmt(v/1e6,v<1e8?1:0),u:"mi"}; return {v:"R$ "+fmt(v/1e3,0),u:"mil"}}
+function big(v,u,cls){return '<div class="n'+(cls?' '+cls:'')+'">'+v+(u?'<span class="u">'+u+'</span>':'')+'</div>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function norm(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function colorOf(m){return COLORS[m.r]}
+function dotHtml(r,extra){ if(r===SHARED)return '<i class="dot sh" style="--c1:#629a4f;--c2:#b6456e"></i>'; return '<i class="dot" style="--c:'+COLORS[r]+'"></i>'}
+function rk(m,k){var r=m.rk[k];return '<span class="rk'+(r<=10?' hi':'')+'">'+r+'º em GO</span>'}
+
+/* ---------- agregação ---------- */
+function agg(list){
+  var a={cs:{agro:[0,0,0,0],ind:[0,0,0,0],serv:[0,0,0,0],adm:[0,0,0,0]},n:list.length,pop:0,pop10:0,est:0,dom:0,area:0,pib:0,emp:0,po:0,asl:0,smw:0,alfw:0,va:{agro:0,ind:0,serv:0,adm:0}};
+  list.forEach(function(m){
+    a.pop+=m.pop;a.pop10+=m.pop10;a.est+=m.est;a.dom+=m.dom;a.area+=m.area;a.pib+=m.pib;a.emp+=m.emp;a.po+=m.po;a.asl+=m.asl;
+    a.smw+=m.sm*m.asl;a.alfw+=m.alf*m.pop;
+    for(var k in a.va)a.va[k]+=m.va[k];
+    var sc=SEC[m.c];if(sc)for(var g in a.cs)for(var q=0;q<4;q++)a.cs[g][q]+=sc[g][q];
+  });
+  a.dens=a.area?a.pop/a.area:0;
+  a.cresc=a.pop10?(Math.pow(a.pop/a.pop10,1/12)-1)*100:0;
+  a.alf=a.pop?a.alfw/a.pop:0;
+  a.sm=a.asl?a.smw/a.asl:0;
+  a.pc=a.pop?a.pib/a.pop:0;
+  a.share=GOPIB?a.pib/GOPIB*100:0;
+  a.vat=a.va.agro+a.va.ind+a.va.serv+a.va.adm;
+  return a;
+}
+
+/* ---------- filtros ---------- */
+function regionMatch(m){
+  if(!S.regions.size)return true;
+  if(S.regions.has(m.r))return true;
+  return m.r===SHARED&&(S.regions.has("Goianésia")||S.regions.has("Niquelândia"));
+}
+function unitMatch(m){
+  if(!S.unit)return true;
+  var u=UNITS[S.unit];
+  return u.regions.indexOf(m.r)>-1||(m.r===SHARED&&u.shared);
+}
+function inFilter(m){return regionMatch(m)&&unitMatch(m)}
+function filtered(){return munis.filter(inFilter)}
+function picked(){return S.picks.map(function(c){return byCode[c]})}
+function isPick(c){return S.picks.indexOf(c)>-1}
+function current(){return S.picks.length?picked():filtered()}
+
+/* ---------- mapa ---------- */
+var svg=$("#map"),gM=$("#muns"),gL=$("#labels"),gP=$("#pins"),tip=$("#tip");
+var view={x:0,y:0,w:1000,h:1000},showPins=true,pinEls=[],seatCodes={};
+function svgSize(){var r=svg.getBoundingClientRect();return {w:r.width||800,h:r.height||600}}
+function applyView(){
+  var s=svgSize(),k=view.w/s.w;
+  // mantém proporção do pixel
+  var h=s.h*k;view.h=h;
+  svg.setAttribute("viewBox",view.x+" "+view.y+" "+view.w+" "+h);
+  var px=view.w/s.w;
+  pinEls.forEach(function(p){p.g.setAttribute("transform","translate("+p.x+","+p.y+") scale("+px+")")});
+  bubEls.forEach(function(b){b.g.setAttribute("transform","translate("+b.x+","+b.y+") scale("+px+")")});
+  pinEls.forEach(function(p){var t=p.g.querySelector('text');t.style.display=(px>=0.55&&current().length>30&&!p.crowded&&s.w>=600)?'':'none'});
+  placeBubLabels();
+  updateLabels();
+}
+function fitTo(list,animate){
+  var s=svgSize();
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  if(!list.length)list=munis;
+  list.forEach(function(m){x0=Math.min(x0,m.bb[0]);y0=Math.min(y0,m.bb[1]);x1=Math.max(x1,m.bb[2]);y1=Math.max(y1,m.bb[3])});
+  var pad=list.length===1?0.7:0.09,bw=(x1-x0)*(1+pad*2),bh=(y1-y0)*(1+pad*2);
+  var k=Math.max(bw/s.w,bh/s.h,0.06);
+  var w=s.w*k,h=s.h*k;
+  var target={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w:w};
+  tween(target,animate);
+}
+var raf=0;
+function tween(t,animate){
+  cancelAnimationFrame(raf);
+  if(!animate||matchMedia("(prefers-reduced-motion:reduce)").matches){view.x=t.x;view.y=t.y;view.w=t.w;applyView();return}
+  var f={x:view.x,y:view.y,w:view.w},t0=performance.now(),D=480;
+  (function step(now){
+    var p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);
+    view.x=f.x+(t.x-f.x)*e;view.y=f.y+(t.y-f.y)*e;view.w=f.w+(t.w-f.w)*e;applyView();
+    if(p<1)raf=requestAnimationFrame(step);
+  })(t0);
+}
+function zoomAt(factor,cx,cy){
+  var s=svgSize(),k=view.w/s.w,minW=s.w*0.04,maxW=1100;
+  var nw=Math.max(minW,Math.min(maxW,view.w*factor));factor=nw/view.w;
+  var px=view.x+cx*k,py=view.y+cy*k;
+  view.x=px-(px-view.x)*factor;view.y=py-(py-view.y)*factor;view.w=nw;applyView();
+}
+function buildMap(){
+  $("#stateOutline").setAttribute("d",meta.state);
+  var frag=document.createDocumentFragment();
+  munis.forEach(function(m){
+    var p=document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("d",m.d);p.setAttribute("class","mp");p.dataset.c=m.c;
+    p.setAttribute("fill",colorOf(m));
+    frag.appendChild(p);m.el=p;
+  });
+  gM.appendChild(frag);
+  // pins
+  var seatPins={};
+  Object.keys(SEATS).forEach(function(r){var m=byName[SEATS[r]];(seatPins[m.c]=seatPins[m.c]||{m:m,units:[]}).units.push(r)});
+  var gm=byName["Goiânia"];(seatPins[gm.c]=seatPins[gm.c]||{m:gm,units:[]});
+  CAPUNITS.forEach(function(u){seatPins[gm.c].units.push(u)});
+  Object.keys(seatPins).forEach(function(c){
+    var sp=seatPins[c],m=sp.m,g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("class","pin");g.dataset.c=c;
+    g.innerHTML='<circle class="o" r="7.5"/><circle class="i" r="3.4"/><text x="11" y="4">'+esc(m.n)+'</text>';
+    g.__units=sp.units;seatCodes[c]=1;
+    gP.appendChild(g);
+    pinEls.push({g:g,x:m.cx,y:m.cy,units:sp.units,m:m,crowded:['Goiânia','Aparecida de Goiânia','Senador Canedo','Anápolis','Luziânia'].indexOf(m.n)>-1});
+  });
+}
+function updateLabels(){
+  var s=svgSize(),px=view.w/s.w,list=current().slice().sort(function(a,b){return isPick(b.c)-isPick(a.c)||b.pop-a.pop});
+  var df=document.getElementById("dfLabel");
+  if(df)df.setAttribute("transform","translate("+meta.df[0]+","+meta.df[1]+") scale("+px+")");
+  gL.innerHTML="";
+  if(!(list.length<=30||px<0.5))return;
+  var placed=[],n=0;
+  for(var i=0;i<list.length&&n<70;i++){
+    var m=list[i],sx=(m.cx-view.x)/px,sy=(m.cy-view.y)/px;
+    if(sx<10||sy<10||sx>s.w-10||sy>s.h-10)continue;
+    var oy=(seatCodes[m.c]&&showPins)?15:0,w=m.n.length*6.4+10,h=15,b=[sx-w/2,sy-h/2+oy,sx+w/2,sy+h/2+oy],hit=false;
+    for(var j=0;j<placed.length;j++){var q=placed[j];if(b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]){hit=true;break}}
+    if(hit&&!isPick(m.c))continue;
+    placed.push(b);n++;
+    var t=document.createElementNS("http://www.w3.org/2000/svg","text");
+    t.setAttribute("class","mlabel");t.textContent=m.n;
+    var seat=seatCodes[m.c]&&showPins;t.setAttribute("transform","translate("+m.cx+","+(m.cy+(seat?19:4)*px)+") scale("+px+")");
+    gL.appendChild(t);
+  }
+}
+var mScale=null;
+function buildScale(list){
+  var key=S.metric;if(!key){mScale=null;return}
+  var v=list.map(function(m){return m[key]}).sort(function(a,b){return a-b}),n=RAMP.length,th=[];
+  for(var i=1;i<n;i++)th.push(v[Math.min(v.length-1,Math.floor(v.length*i/n))]);
+  mScale={key:key,th:th,min:v[0],max:v[v.length-1]};
+}
+function classOf(x){var i=0;while(i<mScale.th.length&&x>=mScale.th[i])i++;return i}
+function renderMLeg(){
+  var L=$("#mleg");
+  if(!mScale){L.classList.remove("on");L.innerHTML="";return}
+  var d=METRICS[mScale.key];
+  L.innerHTML='<div class="t"><span>'+d[0]+'</span><button type="button" id="mlegOff">Voltar às regiões</button></div><div class="sw">'+RAMP.map(function(c,i){
+    var lo=i?mScale.th[i-1]:mScale.min,hi=i<mScale.th.length?mScale.th[i]:mScale.max;
+    return '<i style="background:'+c+'" title="'+d[1](lo)+' a '+d[1](hi)+'"></i>'}).join("")+'</div><div class="rg"><span>'+d[1](mScale.min)+'</span><span>'+d[1](mScale.max)+'</span></div>';
+  L.classList.add("on");
+  $("#mlegOff").onclick=function(){setMetric("")};
+}
+function setMetric(k){
+  S.metric=(S.metric===k)?"":k;
+  document.querySelectorAll(".kpi[data-k]").forEach(function(e){var on=e.dataset.k===S.metric;e.classList.toggle("on",on);e.setAttribute("aria-pressed",on)});
+  paint();
+}
+function paint(){
+  var list=filtered(),set=new Set(list.map(function(m){return m.c}));
+  buildScale(S.view==="abr"?list:[]);renderMLeg();
+  svg.classList.toggle("opp",S.view!=="abr");
+  munis.forEach(function(m){
+    var on=set.has(m.c);
+    m.el.classList.toggle("off",!on);
+    if(mScale&&on&&S.view==="abr")m.el.style.fill=RAMP[classOf(m[mScale.key])];else m.el.style.fill="";
+    m.el.classList.toggle("sel",isPick(m.c));
+  });
+  S.picks.forEach(function(c){gM.appendChild(byCode[c].el)});
+  pinEls.forEach(function(p){
+    var vis=showPins&&S.view==="abr";p.g.style.display=vis?"":"none";
+    p.g.classList.toggle("active",!!S.unit&&p.units.indexOf(S.unit)>-1);
+    var inSel=p.units.some(function(u){return UNITS[u]&&UNITS[u].regions.some(function(r){return list.some(function(m){return m.r===r})})});
+    p.g.style.opacity=inSel?1:.35;
+  });
+}
+
+/* ---------- interação do mapa ---------- */
+var drag=null,moved=false,downT=null;
+svg.addEventListener("pointerdown",function(e){
+  if(e.button!==0)return;
+  drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};moved=false;downT=e.target;
+  svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener("pointermove",function(e){
+  if(drag){
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.classList.add("drag");hideTip()}
+    if(moved){var k=view.w/svgSize().w;view.x=drag.vx-dx*k;view.y=drag.vy-dy*k;applyView()}
+    return;
+  }
+  hover(e);
+});
+svg.addEventListener("pointerup",function(e){
+  var was=moved;drag=null;svg.classList.remove("drag");
+  if(was)return;
+  var t=downT||e.target;
+  var tbn=t.closest&&t.closest(".tb");
+  if(tbn){selTop(+tbn.dataset.i);return}
+  var pin=t.closest&&t.closest(".pin");
+  if(pin){clickPin(pin);return}
+  if(t.classList&&t.classList.contains("mp")){pickCity(t.dataset.c,true)}
+});
+svg.addEventListener("pointerleave",hideTip);
+svg.addEventListener("wheel",function(e){
+  e.preventDefault();
+  var r=svg.getBoundingClientRect();
+  zoomAt(e.deltaY>0?1.18:1/1.18,e.clientX-r.left,e.clientY-r.top);
+},{passive:false});
+function hideTip(){tip.style.display="none";linkRow(null)}
+function linkRow(m){
+  document.querySelectorAll("#panel .row.hl").forEach(function(r){r.classList.remove("hl")});
+  if(!m)return;
+  var r=document.querySelector('#panel .row[data-c="'+m.c+'"]');if(r)r.classList.add("hl");
+  var g=document.querySelector('#panel .row[data-r="'+m.r.replace(/"/g,'')+'"]');if(g)g.classList.add("hl");
+}
+function hlMap(codes){
+  gM.querySelectorAll(".mp.hl").forEach(function(p){p.classList.remove("hl")});
+  (codes||[]).forEach(function(c){var p=byCode[c].el;p.classList.add("hl");gM.appendChild(p)});
+  S.picks.forEach(function(c){gM.appendChild(byCode[c].el)});
+}
+function hover(e){
+  var t=e.target,html="";
+  var pin=t.closest&&t.closest(".pin");
+  var tb=t.closest&&t.closest(".tb");
+  if(tb){html=topTip(+tb.dataset.i);linkRow(null);var rr=document.querySelector('#panel .trow[data-top="'+tb.dataset.i+'"]');if(rr)rr.classList.add("hl")}
+  else if(pin){
+    var pe=pinEls.filter(function(p){return p.g===pin})[0];
+    html='<b>'+esc(pe.m.n)+'</b><div class="m"><span>Unidades</span></div>'+pe.units.map(function(u){return '<div class="r">'+esc(u)+'</div>'}).join("");
+  }else if(t.classList&&t.classList.contains("mp")){
+    var m=byCode[t.dataset.c];
+    html='<b>'+esc(m.n)+'</b><div class="r">'+dotHtml(m.r)+esc(m.r)+'</div><div class="m"><span>População 2022</span><span>'+fmt(m.pop)+'</span></div><div class="m"><span>PIB 2023</span><span>'+money(m.pib).v+' '+money(m.pib).u+'</span></div>'+(mScale&&mScale.key!=="pop"&&mScale.key!=="pib"?'<div class="m"><span>'+METRICS[mScale.key][0].split(" ·")[0]+'</span><span>'+METRICS[mScale.key][1](m[mScale.key])+'</span></div>':'');
+    if(S.view==="opp"&&IND[m.c]){var d=IND[m.c],a=d.a[comboKey()],cd=S.setor?(d.s[S.setor]||0):d.t,at=a?(S.uex?(a.u[S.uex]||0):(S.setor?(a.s[S.setor]||0):a.t)):0;
+      if(isCM())html+='<div class="m"><span>Clientes atendidos</span><span>'+fmt(at)+'</span></div><div class="m"><span>Valor vendido</span><span>'+(a&&!S.uex?money(a.v).v+' '+money(a.v).u:'—')+'</span></div>';
+      else html+='<div class="m"><span>Indústrias cadastradas</span><span>'+fmt(cd)+'</span></div><div class="m"><span>Atendidas '+(S.uex?esc(S.uex):ENTN[S.ent])+'</span><span>'+fmt(at)+'</span></div><div class="m"><span>Penetração</span><span>'+fmt(cd?at/cd*100:0,1)+'%</span></div><div class="m"><span>Valor vendido</span><span>'+(a&&!S.setor?mv(S.uex?(a.uv[S.uex]||0):a.v):'—')+'</span></div>';}
+    linkRow(m);
+  }
+  if(!html){hideTip();return}
+  tip.innerHTML=html;tip.style.display="block";
+  var host=svg.parentElement.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  var x=e.clientX-host.left+14,y=e.clientY-host.top+14;
+  if(x+w>host.width-8)x=e.clientX-host.left-w-14;
+  if(y+h>host.height-8)y=e.clientY-host.top-h-14;
+  tip.style.left=Math.max(6,x)+"px";tip.style.top=Math.max(6,y)+"px";
+}
+function clickPin(pin){
+  var pe=pinEls.filter(function(p){return p.g===pin})[0];
+  var u=pe.units[0];
+  S.picks=[];$("#q").value="";
+  if(pe.units.length>1&&pe.m.n==="Goiânia"){u=CAPUNITS[0]}
+  setUnit(u);
+}
+$("#zin").onclick=function(){var s=svgSize();zoomAt(1/1.4,s.w/2,s.h/2)};
+$("#zout").onclick=function(){var s=svgSize();zoomAt(1.4,s.w/2,s.h/2)};
+$("#zfit").onclick=function(){fitTo(current(),true)};
+$(".vsw").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setView(b.dataset.v)});
+$("#oleg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.grain)return;S.grain=b.dataset.grain;renderOLeg();drawBubbles()});
+$("#zpins").onclick=function(){showPins=!showPins;this.setAttribute("aria-pressed",showPins);paint()};
+
+/* ---------- filtros UI ---------- */
+function buildFilters(){
+  // regiões em ordem de tamanho (como na planilha)
+  var counts={};munis.forEach(function(m){counts[m.r]=(counts[m.r]||0)+1});
+  var order=Object.keys(counts).sort(function(a,b){
+    if(a===SHARED)return 1;if(b===SHARED)return -1;
+    if(a==="Unidigital / Unidades Móveis"&&b!==SHARED)return counts[b]>counts[a]?1:(counts[b]<counts[a]?-1:0);
+    return counts[b]-counts[a]});
+  var host=$("#regs");host.innerHTML="";
+  order.forEach(function(r){
+    var b=document.createElement("button");b.type="button";b.className="reg";b.dataset.r=r;b.setAttribute("aria-pressed","false");
+    b.innerHTML=dotHtml(r)+'<span class="nm">'+esc(r)+'</span><span class="ct">'+counts[r]+'</span>';
+    b.onclick=function(){
+      if(S.regions.has(r))S.regions.delete(r);else S.regions.add(r);
+      S.picks=[];$("#q").value="";
+      if(S.unit&&!unitOptions().some(function(u){return u.id===S.unit}))S.unit="";
+      update(true);
+    };
+    host.appendChild(b);
+  });
+  $("#regAll").onclick=function(){S.regions.clear();S.unit="";S.picks=[];$("#q").value="";update(true)};
+  $("#clearAll").onclick=function(){S.regions.clear();S.unit="";S.picks=[];$("#q").value="";update(true)};
+}
+function unitOptions(){
+  var out=[];
+  Object.keys(UNITS).forEach(function(id){
+    var u=UNITS[id];
+    if(S.regions.size){
+      var ok=u.regions.some(function(r){return S.regions.has(r)})||(u.shared&&S.regions.has(SHARED));
+      if(!ok)return;
+    }
+    out.push({id:id,label:u.label,group:u.group});
+  });
+  return out;
+}
+function buildUnitSelect(){
+  var sel=$("#unit"),opts=unitOptions();
+  var groups={};opts.forEach(function(o){(groups[o.group]=groups[o.group]||[]).push(o)});
+  var html='<option value="">Todas as unidades</option>';
+  ["Unidades regionais","Unidades da capital (Região Metropolitana)","Atendimento digital e móvel"].forEach(function(g){
+    if(!groups[g])return;
+    html+='<optgroup label="'+g+'">'+groups[g].map(function(o){return '<option value="'+esc(o.id)+'">'+esc(o.label)+'</option>'}).join("")+'</optgroup>';
+  });
+  sel.innerHTML=html;sel.value=S.unit;
+}
+$("#unit").onchange=function(){setUnit(this.value)};
+function setUnit(id){
+  S.unit=id;S.picks=[];$("#q").value="";
+  if(id){
+    // alinha as regiões marcadas à unidade
+    var u=UNITS[id];S.regions.clear();
+  }
+  update(true);
+}
+
+/* busca de cidade */
+var qi=$("#q"),sg=$("#sugg"),hi=-1,cur=[];
+function renderSugg(){
+  var v=norm(qi.value.trim());
+  cur=(v?munis.filter(function(m){return norm(m.n).indexOf(v)>-1}):munis.slice().sort(function(a,b){return b.pop-a.pop})).slice(0,8);
+  if(v){cur.sort(function(a,b){var sa=norm(a.n).indexOf(v)===0?0:1,sb=norm(b.n).indexOf(v)===0?0:1;return sa-sb||a.n.localeCompare(b.n,"pt")})}
+  hi=cur.length?0:-1;
+  sg.innerHTML=cur.length?cur.map(function(m,i){return '<li role="option" data-c="'+m.c+'" aria-selected="'+(i===hi)+'">'+dotHtml(m.r)+'<span>'+esc(m.n)+'</span><small>'+esc(m.r.replace("Região Metropolitana","Metropolitana"))+'</small></li>'}).join(""):'<li aria-disabled="true">Nenhum município encontrado</li>';
+  sg.classList.add("open");qi.setAttribute("aria-expanded","true");
+}
+function closeSugg(){sg.classList.remove("open");qi.setAttribute("aria-expanded","false")}
+qi.addEventListener("input",function(){$("#searchBox").classList.toggle("has",!!qi.value);renderSugg()});
+qi.addEventListener("focus",renderSugg);
+qi.addEventListener("keydown",function(e){
+  var items=sg.querySelectorAll("li[data-c]");
+  if(e.key==="ArrowDown"){e.preventDefault();hi=Math.min(items.length-1,hi+1)}
+  else if(e.key==="ArrowUp"){e.preventDefault();hi=Math.max(0,hi-1)}
+  else if(e.key==="Enter"){e.preventDefault();if(cur[hi]){pickCity(cur[hi].c);closeSugg();qi.blur()}return}
+  else if(e.key==="Escape"){closeSugg();return}
+  else return;
+  items.forEach(function(li,i){li.setAttribute("aria-selected",i===hi)});
+  if(items[hi])items[hi].scrollIntoView({block:"nearest"});
+});
+sg.addEventListener("mousedown",function(e){
+  var li=e.target.closest("li[data-c]");if(!li)return;
+  e.preventDefault();pickCity(li.dataset.c);closeSugg();qi.blur();
+});
+document.addEventListener("mousedown",function(e){if(!e.target.closest("#searchBox"))closeSugg()});
+$("#qx").onclick=function(){qi.value="";$("#searchBox").classList.remove("has");renderSugg()};
+
+var skipFit=false;
+function pickCity(code,fromMap){
+  skipFit=!!fromMap;
+  var m=byCode[code],i=S.picks.indexOf(code);
+  if(i>-1){S.picks.splice(i,1)}
+  else{
+    if(!inFilter(m)){S.regions.clear();S.unit="";S.picks=[]}
+    S.picks.push(code);
+  }
+  qi.value="";$("#searchBox").classList.remove("has");
+  update(true);
+}
+function renderPicks(){
+  var h=$("#picks");
+  if(!S.picks.length){h.innerHTML="";return}
+  h.innerHTML=picked().map(function(m){return '<span class="fchip pk">'+dotHtml(m.r)+esc(m.n)+'<button type="button" data-rm="'+m.c+'" aria-label="Remover '+esc(m.n)+'">×</button></span>'}).join("")+
+    (S.picks.length>1?'<button type="button" class="link" id="pkClear">Limpar municípios</button>':'');
+  var c=$("#pkClear");if(c)c.onclick=function(){S.picks=[];update(true)};
+}
+$("#picks").addEventListener("click",function(e){var b=e.target.closest("[data-rm]");if(b)pickCity(b.dataset.rm)});
+
+/* ---------- painel ---------- */
+function filterChips(){
+  var c=[];
+  S.regions.forEach(function(r){c.push('<span class="fchip">'+dotHtml(r)+esc(r)+'</span>')});
+  if(S.unit)c.push('<span class="fchip">Unidade: '+esc(UNITS[S.unit].label)+'</span>');
+  return c.join("");
+}
+function titleFor(){
+  if(S.unit)return UNITS[S.unit].label;
+  if(S.regions.size===1)return Array.from(S.regions)[0];
+  if(S.regions.size>1)return S.regions.size+" regiões selecionadas";
+  return "Estado de Goiás";
+}
+function subFor(n){
+  if(S.unit){var u=UNITS[S.unit];return (u.seat?"Sede em "+u.seat+". ":"")+"Atende "+n+(n===1?" município.":" municípios.")}
+  if(S.regions.size)return n+(n===1?" município":" municípios")+" na abrangência selecionada.";
+  return "Toda a abrangência do SENAI Goiás: "+n+" municípios em "+REGCOUNT+" áreas de atendimento.";
+}
+function kpi(l,n,u,extra,cls,key){return '<div class="kpi'+(key&&S.metric===key?' on':'')+'"'+(key?' data-k="'+key+'" role="button" tabindex="0" aria-pressed="'+(S.metric===key)+'"':'')+'><div class="l">'+l+'</div>'+big(n,u,cls)+(extra||"")+'</div>'}
+var VAFULL={serv:"Serviços",ind:"Indústria",adm:"Administração pública",agro:"Agropecuária"};
+function vaBlock(a,yr){
+  var va=a.va,tot=a.vat,keys=["serv","ind","adm","agro"],sel=S.vaSel;
+  var bar=keys.map(function(k){var p=tot?va[k]/tot*100:0;return '<button type="button" class="vs'+(sel===k?' on':'')+'" data-va="'+k+'" style="width:'+p+'%;background:'+VAC[k]+'" title="'+VAN[k]+' '+fmt(p,1)+'% · clique para ver empresas, pessoal ocupado e salário" aria-pressed="'+(sel===k)+'" aria-label="'+VAFULL[k]+' '+fmt(p,1)+'%"></button>'}).join("");
+  var leg=keys.map(function(k){var p=tot?va[k]/tot*100:0;return '<button type="button" class="lgi'+(sel===k?' on':'')+'" data-va="'+k+'" aria-pressed="'+(sel===k)+'"><i style="background:'+VAC[k]+'"></i>'+VAN[k]+' '+fmt(p,1)+'%</button>'}).join("");
+  var det="";
+  if(sel&&a.cs){
+    var c=a.cs[sel],totPO=0,totUL=0;for(var g in a.cs){totPO+=a.cs[g][1];totUL+=a.cs[g][0]}
+    var sm=c[2]?c[3]/c[2]:0,p=tot?va[sel]/tot*100:0;
+    det='<div class="vadet" style="--c:'+VAC[sel]+'"><div class="vh"><b>'+VAFULL[sel]+'</b><span>'+fmt(p,1)+'% do valor adicionado</span></div><div class="grid3"><div class="kpi sm"><div class="l">Unidades locais</div>'+big(fmt(c[0]))+'<div class="sub">'+fmt(totUL?c[0]/totUL*100:0,1)+'% do total</div></div><div class="kpi sm"><div class="l">Pessoal ocupado</div>'+big(fmt(c[1]))+'<div class="sub">'+fmt(totPO?c[1]/totPO*100:0,1)+'% do total</div></div><div class="kpi sm"><div class="l">Salário médio</div>'+big(c[2]?fmt(sm,1):'—','s.m.')+'<div class="sub">'+(c[2]?'≈ R$ '+fmt(sm*1412,0):'sem dado')+'</div></div></div></div>';
+  }else det='<p class="vahint">Clique em um setor para ver unidades locais, pessoal ocupado e salário médio (2024).</p>';
+  return '<div class="kpi wide"><div class="l">Composição do valor adicionado <i>'+yr+'</i></div><div class="stack'+(sel?' has':'')+'" style="margin-top:8px">'+bar+'</div><div class="leg">'+leg+'</div>'+det+'<p class="vanote">Valor adicionado: IBGE 2021. Empresas, pessoal ocupado e salário: Cadastro Central de Empresas 2024 por seção da CNAE; empresas aparecem como unidades locais (o IBGE não divulga empresas por setor em 2024). Salário em salários mínimos (R$ 1.412).</p></div>';
+}
+function blocks(a,opts){
+  opts=opts||{};
+  var m=opts.m,R=function(k){return m?rk(m,k):""};
+  var pib=money(a.pib),pc=money(a.pc);
+  var pcv=fmt(a.pc,0);
+  var s='';
+  s+='<div class="blk"><h3 class="sec">População e território</h3><div class="grid2">';
+  s+=kpi('População <i>Censo 2022</i>',fmt(a.pop),'',opts.popExtra||R("pop"),'','pop');
+  s+=kpi('Estimativa <i>2026</i>',fmt(a.est),'',m?R("est"):"",'','est');
+  s+=kpi('Domicílios <i>Censo 2022</i>',fmt(a.dom),'',R("dom"),'','dom');
+  s+=kpi('Área',fmt(a.area,2),'km²',R("area"),'','area');
+  s+=kpi('Densidade',fmt(a.dens,1),'hab/km²',R("dens"),'','dens');
+  s+=kpi('Crescimento anual <i>2010–2022</i>',fmt(a.cresc,2)+'%','',R("cresc"),'','cresc');
+  s+=kpi('Alfabetização <i>15 anos ou mais</i>',fmt(a.alf,1)+'%','',R("alf"),'','alf');
+  s+='</div></div>';
+  s+='<div class="blk"><h3 class="sec">Economia</h3><div class="grid2">';
+  s+=kpi('PIB <i>2023</i>',pib.v,pib.u,R("pib"),'','pib');
+  s+=kpi('PIB per capita <i>2023</i>','R$ '+pcv,'',m?R("pc"):"",'','pc');
+  s+=kpi('Participação no PIB de Goiás <i>2023</i>',fmt(a.share,2)+'%','','','wide');
+  s+=vaBlock(a,"2021");
+  s+='</div></div>';
+  s+='<div class="blk"><h3 class="sec">Empresas e trabalho <i style="font-style:normal;font-weight:500;letter-spacing:0;text-transform:none">2024</i></h3><div class="grid3">';
+  s+=kpi('Empresas',fmt(a.emp),'',m?'<div style="margin-top:6px">'+R("emp").replace('margin-left:6px','')+'</div>':"",'sm','emp');
+  s+=kpi('Pessoal ocupado',fmt(a.po),'',m?'<div style="margin-top:6px">'+R("po")+'</div>':"",'sm','po');
+  s+=kpi('Salário médio',fmt(a.sm,1),'s.m.',m?'<div style="margin-top:6px">'+R("sm")+'</div>':"",'sm','sm');
+  s+='</div></div>';
+  return s;
+}
+function listBlock(list){
+  var keys={pop:["População",function(m){return m.pop},function(v){return fmt(v)}],pib:["PIB",function(m){return m.pib},function(v){var x=money(v);return x.v+" "+x.u}],emp:["Empresas",function(m){return m.emp},function(v){return fmt(v)}]};
+  var d=keys[S.list],top=list.slice().sort(function(a,b){return d[1](b)-d[1](a)}).slice(0,6),mx=top.length?d[1](top[0]):1;
+  var h='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Maiores municípios</h3><div class="seg" role="group" aria-label="Ordenar por">'+
+    ["pop","pib","emp"].map(function(k){return '<button type="button" data-l="'+k+'" aria-pressed="'+(S.list===k)+'">'+keys[k][0]+'</button>'}).join("")+'</div></div><div class="rows">';
+  top.forEach(function(m){h+='<button type="button" class="row" data-c="'+m.c+'"><span class="nm">'+dotHtml(m.r)+'<span>'+esc(m.n)+'</span></span><span class="bar"><i style="width:'+(d[1](m)/mx*100)+'%"></i></span><span class="val">'+d[2](d[1](m))+'</span></button>'});
+  return h+'</div></div>';
+}
+function regionBlock(list){
+  var g={};list.forEach(function(m){(g[m.r]=g[m.r]||[]).push(m)});
+  var ks=Object.keys(g);if(ks.length<2)return "";
+  var rows=ks.map(function(r){var a=agg(g[r]);return {r:r,a:a}}).sort(function(x,y){return y.a.pop-x.a.pop});
+  var mx=rows[0].a.pop;
+  var h='<div class="blk"><h3 class="sec">Por região de abrangência</h3><div class="rows">';
+  rows.forEach(function(o){h+='<button type="button" class="row" data-r="'+esc(o.r)+'" title="'+o.a.n+' municípios · PIB '+money(o.a.pib).v+' '+money(o.a.pib).u+'"><span class="nm">'+dotHtml(o.r)+'<span>'+esc(o.r)+'</span></span><span class="bar"><i style="width:'+(o.a.pop/mx*100)+'%"></i></span><span class="val">'+fmt(o.a.pop)+'</span></button>'});
+  return h+'</div><p class="hint">Barras e valores: população no Censo 2022.</p></div>';
+}
+function renderPerfil(){
+  var h="";
+  if(S.picks.length>1){
+    var pl=picked(),pa=agg(pl);
+    h+='<p class="eyebrow">Municípios selecionados</p><h2 class="ptitle">'+pl.length+' municípios</h2><p class="psub">Soma dos indicadores dos municípios escolhidos.</p>';
+    h+='<div class="fchips">'+pl.map(function(m){return '<span class="fchip pk">'+dotHtml(m.r)+esc(m.n)+'<button type="button" data-rm="'+m.c+'" aria-label="Remover '+esc(m.n)+'">×</button></span>'}).join("")+'</div>';
+    h+=blocks(pa,{})+listBlock(pl)+regionBlock(pl);
+    return h;
+  }
+  if(S.picks.length===1){
+    var m=byCode[S.picks[0]],a=agg([m]);
+    var unitLine;
+    if(m.r==="Região Metropolitana")unitLine=CAPUNITS;
+    else if(m.r===SHARED)unitLine=["Goianésia","Niquelândia"];
+    else unitLine=[m.r];
+    var reg=munis.filter(function(x){return x.r===m.r}),ra=agg(reg);
+    var rankReg=reg.slice().sort(function(x,y){return y.pop-x.pop}).indexOf(m)+1;
+    h+='<div class="mcard"><div class="top"><div><p class="eyebrow">Município selecionado</p><h2>'+esc(m.n)+'</h2></div><button class="back" type="button" id="backBtn">← '+esc(m.r==="Região Metropolitana"?"Metropolitana":m.r)+'</button></div>';
+    h+='<div class="mtags"><span class="mtag">'+dotHtml(m.r)+esc(m.r)+'</span>'+(SEATS[m.r]===m.n?'<span class="mtag">Sede de unidade</span>':'')+(m.n==="Goiânia"?'<span class="mtag">Sede de 4 unidades</span>':'')+'</div>';
+    h+='<p class="cap">'+(m.r==="Região Metropolitana"?"Atendido pelas unidades da capital: ":"Atendido por: ")+unitLine.map(esc).join(", ")+'.</p>';
+    h+=blocks(a,{m:m})+'</div>';
+    h+='<div class="ctx"><p><b>'+esc(m.n)+'</b> reúne <b>'+fmt(m.pop/ra.pop*100,1)+'%</b> da população e <b>'+fmt(m.pib/ra.pib*100,1)+'%</b> do PIB da área '+esc(m.r)+'.</p><p>É o <b>'+rankReg+'º</b> maior município da área em população, entre '+reg.length+'.</p><button class="btn" type="button" id="seeReg">Ver a área completa</button></div>';
+    return h;
+  }
+  var list=filtered(),a=agg(list);
+  h+='<p class="eyebrow">Seleção atual</p><h2 class="ptitle">'+esc(titleFor())+'</h2><p class="psub">'+subFor(a.n)+'</p>';
+  var ch=filterChips();if(ch)h+='<div class="fchips">'+ch+'</div>';
+  h+=blocks(a,{});
+  h+=listBlock(list)+regionBlock(list);
+  return h;
+}
+function renderPanel(){
+  var P=$("#panel"),keep=P.scrollTop;
+  var tabs='<div class="tabs" role="tablist">'+[["perfil","Perfil"],["ind","Indústrias"],["comp","Competências"],["top","100+"],["pros","Prospecção"]].map(function(t){return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+  var body=S.tab==="ind"?renderInd():(S.tab==="comp"?renderComp():(S.tab==="top"?renderTop():(S.tab==="pros"?renderPros():renderPerfil())));
+  P.innerHTML=tabs+'<div class="tabbody">'+body+'</div>';
+  P.scrollTop=tabChanged?0:keep;tabChanged=false;
+}
+function refresh(){skipFit=true;update(false)}
+function kpiKey(e){var k=e.target.closest&&e.target.closest(".kpi[data-k]");return k?k.dataset.k:null}
+$("#panel").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var k=kpiKey(e);if(k){e.preventDefault();setMetric(k)}else{var b2=e.target.closest&&e.target.closest("[data-bm]");if(b2&&b2.tagName!=="BUTTON"){e.preventDefault();b2.click()}}}});
+function hlSpecial(e){
+  var t=e.target.closest&&e.target.closest("[data-bm],[data-hl],[data-conc]");if(!t)return false;
+  var d=t.dataset,codes=null;
+  if(d.bm!==undefined&&d.bm!==""){codes=bmCodes(d.bm)}
+  else if(d.bm===""){codes=filtered().filter(function(m){return IND[m.c]&&IND[m.c].t>0}).map(function(m){return m.c})}
+  else if(d.conc!==undefined){codes=Object.keys(CONCM[+d.conc]||{})}
+  else if(d.hl==="conc"){codes=[];for(var k in CONCM)codes=codes.concat(Object.keys(CONCM[k]))}
+  else if(d.hl==="top"){codes=topRows(true).map(function(r){return r.t.m})}
+  else if(d.hl==="pros"&&PRS==="ready"){codes=Object.keys(prosCalc().byM)}
+  if(!codes)return false;
+  var set={};filtered().forEach(function(m){set[m.c]=1});hlMap(codes.filter(function(c){return set[c]}));return true}
+$("#panel").addEventListener("mouseover",function(e){
+  if(hlSpecial(e))return;
+  var r=e.target.closest&&e.target.closest(".row");
+  if(!r){hlMap(null);return}
+  if(r.dataset.c)hlMap([r.dataset.c]);
+  else if(r.dataset.r){hlMap(munis.filter(function(m){return m.r===r.dataset.r&&inFilter(m)}).map(function(m){return m.c}))}
+  else hlMap(null);
+});
+$("#panel").addEventListener("mouseleave",function(){hlMap(null);previewUnit(null)});
+$("#panel").addEventListener("mouseover",function(e){var b=e.target.closest&&e.target.closest("[data-uex]");previewUnit(b?b.dataset.uex:null)});
+function previewUnit(u){
+  if(S.view!=="opp"||!bubEls.length){if(S.view!=="top")svg.classList.remove("prev");return}
+  var key=comboKey();
+  bubEls.forEach(function(b){
+    var on=false;
+    if(u)for(var i=0;i<b.codes.length;i++){var d=IND[b.codes[i]],a=d&&d.a[key];if(a&&a.u[u]){on=true;break}}
+    b.g.classList.toggle("hit",!!u&&on);
+  });
+  svg.classList.toggle("prev",!!u);
+}
+$("#panel").addEventListener("click",function(e){
+  var k=kpiKey(e);if(k){setMetric(k);return}
+  var tsp=e.target.closest&&e.target.closest("span[data-tst]");if(tsp){S.tst=(S.tst===tsp.dataset.tst?"all":tsp.dataset.tst);refresh();return}
+  var bmE=e.target.closest&&e.target.closest("[data-bm]");if(bmE){S.bm=(S.bm===bmE.dataset.bm||bmE.dataset.bm==="")?"":bmE.dataset.bm;refresh();return}
+  var b=e.target.closest("button");if(!b)return;
+  var d=b.dataset;
+  if(b.id==="expBtn"){doExport();return}
+  if(d.va!==undefined){S.vaSel=(S.vaSel===d.va)?"":d.va;renderPanel();return}
+  if(d.tab){goTab(d.tab);return}
+  if(d.prod!==undefined){S.prod=(S.prod===d.prod)?"":d.prod;refresh();return}
+  if(d.rel!==undefined){S.rel=(S.rel===d.rel)?"":d.rel;if(S.rel==="lead")S.bm="opp";else if(S.bm==="opp"&&d.rel!=="lead")S.bm="";refresh();return}
+  if(d.tst){S.tst=(S.tst===d.tst&&d.tst!=="all")?"all":d.tst;refresh();return}
+  if(d.pprio){S.pf.prio=d.pprio;refresh();return}
+  if(d.pporte){S.pf.porte=d.pporte;refresh();return}
+  if(d.psit){S.pf.sit=d.psit;refresh();return}
+  if(d.pdest){S.pf.dest=d.pdest;refresh();return}
+  if(d.gopros!==undefined){S.pf.dest="top";S.pf.sit="all";goTab("pros");return}
+  if(d.top!==undefined){selTop(+d.top);return}
+  if(d.ent){S.ent=d.ent;refresh();return}
+  if(d.year){S.year=d.year;refresh();return}
+  if(d.area){S.area=d.area;refresh();return}
+  if(d.grp){S.grp=d.grp;if(S.grp!=="b2b")S.setor=0;refresh();return}
+  if(d.set!==undefined){var id=+d.set;S.setor=(S.setor===id)?0:id;if(S.setor)S.uex="";refresh();return}
+  if(d.uex!==undefined){S.uex=(S.uex===d.uex)?"":d.uex;if(S.uex)S.setor=0;if(S.uex&&S.view!=="opp")setView("opp");refresh();return}
+  if(d.toggle){S[d.toggle]=!S[d.toggle];renderPanel();return}
+  if(d.mx!==undefined){S.allMatrix=d.mx==="1";renderPanel();return}
+  if(b.id==="backBtn"||b.id==="seeReg"){var pm=byCode[S.picks[0]];S.regions=new Set(pm.r===SHARED?[]:[pm.r]);S.unit="";S.picks=[];qi.value="";update(true);return}
+  if(b.dataset.rm){pickCity(b.dataset.rm);return}
+  if(b.dataset.l){S.list=b.dataset.l;renderPanel();return}
+  if(b.dataset.c&&b.classList.contains("row")){pickCity(b.dataset.c);return}
+  if(b.dataset.r&&b.classList.contains("row")){S.regions=new Set([b.dataset.r]);S.unit="";S.picks=[];qi.value="";update(true)}
+});
+
+/* ---------- atualização geral ---------- */
+function update(fit){
+  var list=filtered();
+  document.querySelectorAll(".reg").forEach(function(b){b.setAttribute("aria-pressed",S.regions.has(b.dataset.r))});
+  buildUnitSelect();
+  $("#rCount").textContent=S.picks.length?S.picks.length:list.length;
+  $("#rLabel").textContent=S.picks.length?(S.picks.length===1?"município em foco":"municípios selecionados"):(list.length===1?"município na seleção":"municípios na seleção");
+  $("#searchBox").classList.toggle("has",!!qi.value);
+  var cur=current(),a=agg(cur);
+  $("#mapChip").innerHTML='<b>'+(S.picks.length===1?esc(cur[0].n):(S.picks.length?S.picks.length+" municípios selecionados":esc(titleFor())))+'</b> · '+cur.length+(cur.length===1?' município':' municípios')+' · '+fmt(a.pop)+' hab.'+(S.setor?' · '+esc(setorName(S.setor)):'')+(S.uex?' · '+esc(S.uex):'')+(S.grp!=="b2b"?' · '+esc(GRPN[S.grp]):'')+(S.area!=="all"?' · '+esc(AREAN[S.area]):'');
+  renderPicks();paint();drawBubbles();renderOLeg();renderPanel();
+  if(!skipFit)fitTo(cur,fit);
+  skipFit=false;
+  updateLabels();
+}
+
+/* ---------- indústrias, competências e oportunidades ---------- */
+var SEC={},SETOR={},IND={},CP=null,GOSET={},GOTOT=0,gB=null,bubEls=[];
+var ENTN={senai:"SENAI",sesi:"SESI",ambos:"SESI e SENAI"};
+var YEARN={all:"2025–2026","2025":"2025","2026":"2026"};
+var CLS={
+ direto:{n:"Competência no território",d:"A unidade do território atende",c:"#6fbf55"},
+ rede:{n:"Atendimento em rede",d:"Unidade de referência atende",c:"#4aa3df"},
+ lacuna:{n:"Lacuna de competência",d:"Sem unidade com competência mapeada",c:"#f08a5d"},
+ validar:{n:"A validar",d:"Matriz local ainda não mapeada",c:"#b4bcc8"}
+};
+var UNAME={"Ítalo Bologna":"Ítalo B.","Paulo Vargas":"P. Vargas","Jardim Colorado":"Jd. Colorado","Dr. Celso Charuri":"Charuri","Aparecida (Garavelo)":"Aparecida","Fatesg":"Fatesg"};
+var AT=null,combos={},GP={b2b:0,gov:1,sis:2},AREAN={all:"todas as áreas","0":"Educação Profissional","1":"STI","2":"SSI","3":"Educação Básica"},GRPN={b2b:"B2B (indústrias e empresas)",gov:"Governo",sis:"Sistema S",all:"todos os grupos"};
+var RELN={novo:"Novos",rec:"Recorrentes",ex:"Ex-clientes",lead:"Leads"},RELFL={};
+function relFl(ent,ar,pr,gp){
+  var k=[ent,ar,pr,gp].join("_");if(RELFL[k])return RELFL[k];var f={};
+  AT.rows.forEach(function(r){
+    if(ent!=="ambos"&&r[1]!==(ent==="sesi"?1:0))return;
+    if(ar!=="all"&&r[3]!==+ar)return;
+    if(pr!=="all"&&r[6]!==+pr)return;
+    if(gp!=="all"&&AT.cl[r[0]][3]!==GP[gp])return;
+    f[r[0]]=(f[r[0]]||0)|(r[2]?2:1);
+  });
+  return RELFL[k]=f}
+function relIs(f,rel){return rel==="novo"?f===2:(rel==="rec"?f===3:(rel==="ex"?f===1:false))}
+function relCode(){return (S.rel&&S.rel!=="lead")?S.rel:"x"}
+function comboKey(){var k=[S.ent,S.rel==="lead"?"all":S.year,S.area,S.grp,S.prod===""?"all":S.prod,relCode()].join("_");ensureCombo(k);return k}
+function rowMun(r){var c=AT.cl[r[0]];return c[0]||AT.seat[r[4]]}
+function ensureCombo(k){
+  if(combos[k])return;
+  var p=k.split("_"),ent=p[0],yr=p[1],ar=p[2],gp=p[3],pr=p[4],rel=p[5]||"x",acc={},i,fl=rel!=="x"?relFl(ent,ar,pr,gp):null;
+  AT.rows.forEach(function(r){
+    if(ent!=="ambos"&&r[1]!==(ent==="sesi"?1:0))return;
+    if(fl){if(!relIs(fl[r[0]],rel))return}else if(yr!=="all"&&r[2]!==(yr==="2026"?1:0))return;
+    if(ar!=="all"&&r[3]!==+ar)return;
+    if(pr!=="all"&&r[6]!==+pr)return;
+    var c=AT.cl[r[0]];
+    if(gp!=="all"&&c[3]!==GP[gp])return;
+    var fb=!(c[0]&&IND[c[0]]),kk=fb?r[0]+"@"+r[4]:""+r[0];
+    var o=acc[kk]||(acc[kk]={ci:r[0],fb:fb,u:{},v:0,m:fb?AT.seat[r[4]]:c[0]});o.v+=r[5];o.u[r[4]]=(o.u[r[4]]||0)+r[5];
+  });
+  var G={tot:0,val:0,loc:0,lval:0,fval:0,sv:{},rz:{}},seen={};
+  for(i in acc){
+    var o=acc[i],c=AT.cl[o.ci],rz=c[4].slice(0,8);
+    if(!seen[o.ci]){seen[o.ci]=1;G.tot++}
+    G.val+=o.v;G.sv[c[4]]=(G.sv[c[4]]||0)+o.v;G.rz[rz]=(G.rz[rz]||0)+o.v;
+    if(!o.fb){G.loc++;G.lval+=o.v}else G.fval+=o.v;
+    if(!o.m||!IND[o.m])continue;
+    var d=IND[o.m],a=d.a[k]||(d.a[k]={t:0,s:{},p:[0,0,0],v:0,u:{},uv:{}}),cnt=!(o.fb&&gp==="b2b");
+    if(cnt){a.t++;if(c[1]>=0){a.s[c[1]]=(a.s[c[1]]||0)+1;if(c[2]>=0)a.p[c[2]]++}}
+    a.v+=o.v;
+    for(var u in o.u){var un=AT.units[u];a.u[un]=(a.u[un]||0)+(cnt?1:0);a.uv[un]=(a.uv[un]||0)+o.u[u]}
+  }
+  combos[k]=G;
+}
+function isCM(){return S.grp!=="b2b"}
+function setorName(id){var s=SETOR[id];return s?s.nome:"Outros segmentos"}
+function lvlOf(setor,u){var l=CP.level[setor];return l?l[CP.units.indexOf(u)]:""}
+function regLevel(r,setor){
+  var us=CP.regUnits[r];if(!us)return "nd";
+  var best="";
+  us.forEach(function(u){var l=lvlOf(setor,u);if(l==="R")best="R";else if(l==="P"&&best!=="R")best="P"});
+  return best;
+}
+function refUnits(setor){
+  var out=[];if(!CP.level[setor])return out;
+  CP.level[setor].forEach(function(l,i){if(l==="R")out.push(CP.units[i])});return out;
+}
+function clsOf(r,setor){
+  if(!setor||!CP.level[setor])return "lacuna";
+  var l=regLevel(r,setor);
+  if(l==="R"||l==="P")return "direto";
+  if(refUnits(setor).length)return "rede";
+  return l==="nd"?"validar":"lacuna";
+}
+function indAgg(list){
+  var key=comboKey(),sf=S.setor,A={n:list.length,cad:0,atd:0,vend:0,mCad:0,mAtd:0,cadP:[0,0,0],atdP:[0,0,0],setores:{},units:{},cls:{direto:0,rede:0,lacuna:0,validar:0},per:[],uMun:{},uval:{},uatd:0,uatdMun:0};
+  list.forEach(function(m){
+    var d=IND[m.c];if(!d)return;
+    var a=d.a[key]||null;
+    var cad=sf?(d.s[sf]||0):d.t,atd=a?(sf?(a.s[sf]||0):a.t):0;
+    A.cad+=cad;A.atd+=atd;
+    if(cad>0)A.mCad++;if(atd>0)A.mAtd++;
+    if(a&&!sf)A.vend+=(S.uex?(a.uv[S.uex]||0):a.v);
+    for(var i=0;i<3;i++){A.cadP[i]+=d.p[i];if(a)A.atdP[i]+=a.p[i]}
+    for(var s in d.s){
+      var o=A.setores[s]||(A.setores[s]={cad:0,atd:0});o.cad+=d.s[s];if(a&&a.s[s])o.atd+=a.s[s];
+      if(!sf||+s===sf){var ns=d.s[s]-((a&&a.s[s])||0);if(ns>0)A.cls[clsOf(m.r,+s)]+=ns}
+    }
+    if(a)for(var u in a.u){A.units[u]=(A.units[u]||0)+a.u[u];A.uMun[u]=(A.uMun[u]||0)+1;A.uval[u]=(A.uval[u]||0)+(a.uv[u]||0)}
+    var ua=(S.uex&&a)?(a.u[S.uex]||0):0;A.uatd+=ua;if(ua>0)A.uatdMun++;
+    A.per.push({m:m,cad:cad,atd:S.uex?ua:atd,v:a?(S.uex?(a.uv[S.uex]||0):a.v):0});
+  });
+  if(S.uex){A.atd=A.uatd;A.mAtd=A.uatdMun}
+  A.pen=A.cad?A.atd/A.cad*100:0;A.opp=A.cad-A.atd;
+  return A;
+}
+function selTitle(){
+  if(S.picks.length===1)return byCode[S.picks[0]].n;
+  if(S.picks.length)return S.picks.length+" municípios";
+  return titleFor();
+}
+function vocRows(A){
+  var tot=0,k;for(k in A.setores)tot+=A.setores[k].cad;
+  var rows=Object.keys(A.setores).map(function(k){
+    var o=A.setores[k],share=tot?o.cad/tot:0,gs=GOSET[k]?GOSET[k]/GOTOT:0;
+    return {id:+k,cad:o.cad,atd:o.atd,share:share,lq:gs?share/gs:0};
+  }).sort(function(a,b){return b.cad-a.cad});
+  return {rows:rows,tot:tot};
+}
+function chip(m,lvl){
+  if(lvl==="R")return '<span class="lv r" title="Referência: alcance estadual">Ref.</span>';
+  if(lvl==="P")return '<span class="lv p" title="Padrão: alcance no território">Pad.</span>';
+  if(lvl==="nd")return '<span class="lv n" title="Matriz local ainda não mapeada">—</span>';
+  return '<span class="lv x" title="Sem competência mapeada">sem</span>';
+}
+function regionsOf(list){var o={};list.forEach(function(m){o[m.r]=1});return Object.keys(o)}
+function setorLevelFor(list,setor){
+  // melhor nível entre as regiões da seleção
+  var best="";
+  regionsOf(list).forEach(function(r){var l=regLevel(r,setor);if(l==="R")best="R";else if(l==="P"&&best!=="R")best="P";else if(l==="nd"&&!best)best="nd"});
+  return best;
+}
+function ctrlBar(noGrp){
+  var seg=function(attr,val,opts){return '<div class="seg" role="group">'+opts.map(function(o){return '<button type="button" data-'+attr+'="'+o[0]+'" aria-pressed="'+(val===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>'};
+  return '<div class="ctrl"><div><span class="cl">Atendimento por</span>'+seg("ent",S.ent,[["senai","<i class=\"edot\" style=\"background:#f08a5d\"></i>SENAI"],["sesi","<i class=\"edot\" style=\"background:#6fbf55\"></i>SESI"],["ambos","Ambos"]])+'</div><div><span class="cl">Período</span>'+seg("year",S.rel&&S.rel!=="lead"?"":S.year,[["all","2025–26"],["2025","2025"],["2026","2026"]])+'</div>'+
+  '<div class="full"><span class="cl">Área de atendimento</span>'+seg("area",S.area,[["all","Todas"],["0","Ed. Profissional"],["1","STI"],["2","SSI"],["3","Ed. Básica"]])+'</div>'+
+  (noGrp?'':'<div class="full"><span class="cl">Grupo de clientes</span>'+seg("grp",S.grp,[["b2b","B2B"],["gov","Governo"],["sis","Sistema S"],["all","Todos"]])+'</div>')+'</div>';
+}
+
+var RMU=["Ítalo Bologna","Paulo Vargas","Jd. Colorado","FATESG"],RMN="Região Metropolitana";
+function unitCards(list,A){
+  var names=Object.keys(A.units);if(!names.length)return "";
+  var key=comboKey(),rmTot=munis.filter(function(m){return m.r===RMN}).length;
+  function terr(u){ // cobertura sobre TODOS os municípios da Região Metropolitana, independente do filtro
+    var cad=0,atd=0,ma=0,fora=0;
+    munis.forEach(function(m){var d=IND[m.c];if(!d)return;var a=d.a[key],n=a?(a.u[u]||0):0;
+      if(m.r===RMN){cad+=d.t;atd+=n;if(n>0)ma++}else if(n>0)fora++});
+    return {cad:cad,atd:atd,ma:ma,fora:fora};
+  }
+  function card(u,rm){
+    var n=A.units[u],mu=A.uMun[u]||0,pen=A.cad?n/A.cad*100:0;
+    var h='<button type="button" class="ucard'+(S.uex===u?' on':'')+'" data-uex="'+esc(u)+'" aria-pressed="'+(S.uex===u)+'"><span class="un"><b>'+esc(u)+'<small>'+mv(A.uval[u]||0)+' vendidos</small></b><em>'+fmt(n)+'</em></span>';
+    if(isCM()){h+='<span class="um"><span>Municípios<small>com atendimento</small></span><span class="bar"><i style="width:'+Math.min(100,mu/Math.max(1,A.mAtd||mu)*100)+'%"></i></span><strong>'+mu+'</strong></span>';return h+'</button>'}
+    var t=rm?terr(u):null,cob=rm?(rmTot?t.ma/rmTot*100:0):(A.mCad?mu/A.mCad*100:0);
+    h+='<span class="um"><span>Cobertura'+(rm?' RM':'')+'<small>'+(rm?t.ma+' de '+rmTot+' mun. da RM':mu+' de '+A.mCad+' mun.')+'</small></span><span class="bar"><i style="width:'+Math.min(100,cob)+'%"></i></span><strong>'+fmt(cob,0)+'%</strong></span>';
+    h+='<span class="um"><span>Penetração<small>'+fmt(n)+' de '+fmt(A.cad)+' ind.</small></span><span class="bar"><i class="g" style="width:'+Math.min(100,pen*4)+'%"></i></span><strong>'+fmt(pen,1)+'%</strong></span>';
+    if(rm)h+='<span class="ut">Território RM: penetração '+fmt(t.cad?t.atd/t.cad*100:0,1)+'% ('+fmt(t.atd)+' de '+fmt(t.cad)+' indústrias)'+(t.fora?' · atende também '+t.fora+(t.fora===1?' município':' municípios')+' fora da RM':'')+'</span>';
+    return h+'</button>';
+  }
+  var rm=S.ent==="sesi"?[]:RMU.filter(function(u){return A.units[u]!==undefined}),others=names.filter(function(u){return rm.indexOf(u)<0}).sort(function(a,b){return A.units[b]-A.units[a]});
+  var h='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Atendimentos por unidade</h3></div><p class="hint" style="margin:6px 0 0">'+(isCM()?'Clientes distintos':'Indústrias distintas')+' atendidos por cada unidade. Clique para ver só os atendimentos dela no mapa.</p>';
+  if(rm.length){h+='<p class="ugrp">Unidades da Região Metropolitana</p><div class="ucards">'+rm.map(function(u){return card(u,true)}).join("")+'</div>'}
+  if(others.length){
+    var show=S.allUnits?others:others.slice(0,4);
+    h+='<p class="ugrp">'+(rm.length?'Institutos e demais unidades':'Unidades que atendem')+'</p><div class="ucards">'+show.map(function(u){return card(u,false)}).join("")+'</div>';
+    if(others.length>4)h+='<button type="button" class="link" data-toggle="allUnits" style="margin-top:8px">'+(S.allUnits?'Mostrar menos':'Ver todas as '+others.length+' unidades')+'</button>';
+  }
+  return h+'<p class="hint">Unidades de Goiânia (Ítalo Bologna, Paulo Vargas, Jd. Colorado e FATESG): a cobertura considera todos os '+rmTot+' municípios da Região Metropolitana, qualquer que seja o filtro. Demais unidades: municípios da seleção com indústrias. Uma indústria atendida por mais de uma unidade aparece em cada uma.</p></div>';
+}
+function concHtml(){
+  var p=[S.ent,S.year,S.area,S.prod===""?"all":S.prod],acc={},tot=0,N=AT.locn.length,V=[],C=[],i;
+  for(i=0;i<N;i++){V.push(0);C.push(0)}
+  CONCM={};
+  AT.rows.forEach(function(r){
+    if(p[0]!=="ambos"&&r[1]!==(p[0]==="sesi"?1:0))return;
+    if(p[1]!=="all"&&r[2]!==(p[1]==="2026"?1:0))return;
+    if(p[2]!=="all"&&r[3]!==+p[2])return;
+    if(p[3]!=="all"&&r[6]!==+p[3])return;
+    acc[r[0]]=(acc[r[0]]||0)+r[5];tot+=r[5];
+    var l=AT.cl[r[0]][5];V[l]+=r[5];(CONCM[l]=CONCM[l]||{})[rowMun(r)]=1;
+  });
+  for(i in acc)C[AT.cl[i][5]]++;
+  var dir=V[0]+V[1]+V[2]+V[3]+V[4],sede=V[5]+V[6]+V[7],mx=Math.max.apply(null,V.map(Math.abs))||1;
+  var h='<div class="blk" id="conc"><h3 class="sec">Conciliação das vendas</h3><div class="kpi" style="margin-bottom:8px"><div class="l">Total na planilha <i>'+ENTN[S.ent]+' · '+YEARN[S.year]+'</i></div>'+big(mv(tot),fmt(Object.keys(acc).length)+' CNPJs')+'</div>';
+  h+='<div class="stack"><span data-hl="conc" style="width:'+(tot?dir/tot*100:0)+'%;background:#6fbf55" title="Município do cliente"></span><span data-hl="conc" style="width:'+(tot?sede/tot*100:0)+'%;background:#a9d99a" title="Sede da unidade executora"></span></div>';
+  h+='<div class="leg" style="margin:8px 0"><span><i style="background:#6fbf55"></i>Município do cliente · '+mv(dir)+'</span><span><i style="background:#a9d99a"></i>Sede da unidade · '+mv(sede)+'</span></div><div class="rows">';
+  for(i=0;i<N;i++){if(!C[i])continue;
+    h+='<div class="row" data-conc="'+i+'" style="cursor:default"><span class="nm"><span>'+esc(AT.locn[i])+'</span></span><span class="bar"><i style="width:'+(Math.abs(V[i])/mx*100)+'%;background:'+(i<=4?'#6fbf55':'#a9d99a')+'"></i></span><span class="val">'+mv(V[i])+'<small>'+fmt(C[i])+' CNPJs</small></span></div>'}
+  h+='</div><p class="hint">100% do valor da planilha está no mapa, nas regiões e nas unidades. Clientes sem município identificado (Governo federal, Sistema S e empresas fora do cadastro) ficam na sede da unidade executora da venda; órgãos estaduais ficam em Goiânia.</p></div>';
+  return h}
+function renderInd(){
+
+  var list=current(),A=indAgg(list),h="";
+  h+='<p class="eyebrow">Indústrias e oportunidades</p><h2 class="ptitle">'+esc(selTitle())+'</h2>';
+  h+='<p class="psub">'+(isCM()?'Clientes atendidos pelo '+ENTN[S.ent]+' ('+YEARN[S.year]+') · '+esc(GRPN[S.grp])+(S.area!=="all"?' · '+esc(AREAN[S.area]):'')+'.':'Cadastro de indústrias de Goiás cruzado por CNPJ com os atendimentos '+ENTN[S.ent]+' ('+YEARN[S.year]+')'+(S.area!=="all"?' · '+esc(AREAN[S.area]):'')+'.')+'</p>';
+  h+=ctrlBar();
+  if(S.uex)h+='<div class="fchips"><span class="fchip pk">Unidade: '+esc(S.uex)+'<button type="button" data-uex="'+esc(S.uex)+'" aria-label="Remover filtro de unidade">×</button></span></div>';
+  if(S.prod!=="")h+='<div class="fchips"><span class="fchip pk">Produto: '+esc(AT.prods[+S.prod])+'<button type="button" data-prod="'+S.prod+'" aria-label="Remover filtro de produto">×</button></span></div>';
+  if(S.setor)h+='<div class="fchips"><span class="fchip pk">Setor: '+esc(setorName(S.setor))+'<button type="button" data-set="0" aria-label="Remover filtro de setor">×</button></span></div>';
+  if(isCM()){
+    var GS=combos[comboKey()];
+    h+='<div class="blk"><div class="grid2">';
+    h+='<div class="kpi"'+bmA('atd')+'><div class="l">Clientes atendidos <i>na seleção</i></div>'+big(fmt(A.atd))+'</div>';
+    h+='<div class="kpi"'+bmA('val')+'><div class="l">Valor vendido</div>'+big(money(A.vend).v+' <small>'+money(A.vend).u+'</small>')+'</div>';
+    h+='<div class="kpi"><div class="l">Municípios <i>com atendimento</i></div>'+big(fmt(A.mAtd))+'</div>';
+    h+='<div class="kpi"><div class="l">Clientes no Estado <i>com este filtro</i></div>'+big(fmt(GS.tot))+'</div></div>';
+    h+='<p class="hint">Todo o valor vendido entra no mapa: clientes sem município identificado ficam na sede da unidade executora ('+mv(GS.fval)+' de '+mv(GS.val)+' neste filtro).</p></div>';
+    h+=relBlock(list);
+    h+=cliBlock(list);
+    h+=prodBlock(list);
+    h+=unitCards(list,A);
+    h+=regBlock(A);
+    if(A.per.length>1){
+      var tp=A.per.filter(function(o){return o.atd>0}).sort(function(a,b){return b.atd-a.atd}).slice(0,6),mq=tp.length?tp[0].atd:1;
+      if(tp.length){h+='<div class="blk"><h3 class="sec">Maiores atendimentos por município</h3><div class="rows">';
+      tp.forEach(function(o){h+='<button type="button" class="row" data-c="'+o.m.c+'"><span class="nm">'+dotHtml(o.m.r)+'<span>'+esc(o.m.n)+'</span></span><span class="bar"><i style="width:'+(o.atd/mq*100)+'%;background:#6fbf55"></i></span><span class="val">'+fmt(o.atd)+'</span></button>'});
+      h+='</div><p class="hint">Clientes distintos atendidos.</p></div>'}
+    }
+    return h+(S.rel?"":concHtml());
+  }
+  h+='<div class="blk"><div class="grid2">';
+  h+='<div class="kpi"'+bmA('')+'><div class="l">Indústrias cadastradas</div>'+big(fmt(A.cad))+'</div>';
+  h+='<div class="kpi"'+bmA('atd')+'><div class="l">Atendidas <i>'+(S.uex?esc(S.uex):ENTN[S.ent])+'</i></div>'+big(fmt(A.atd))+'</div>';
+  h+='<div class="kpi"><div class="l">Penetração</div>'+big(fmt(A.pen,1)+'%')+'</div>';
+  h+='<div class="kpi"'+bmA('opp')+'><div class="l">Oportunidades <i>não atendidas</i></div>'+big(fmt(A.opp))+'</div>';
+  h+='<div class="kpi"'+bmA('val')+'><div class="l">Valor vendido <i>'+(S.uex?esc(S.uex):ENTN[S.ent])+'</i></div>'+(S.setor?big('—'):big(mv(A.vend)))+'</div>';
+  h+='<div class="kpi"><div class="l">Ticket médio <i>por indústria</i></div>'+(S.setor||!A.atd?big('—'):big(mv(A.vend/A.atd)))+'</div>';
+  h+='</div><div class="pbar" title="Atendidas sobre cadastradas"><i style="width:'+Math.min(100,A.pen)+'%"></i></div>';
+  h+='<p class="hint">Cobertura: '+A.mAtd+' de '+A.mCad+' municípios com indústrias já têm atendimento ('+fmt(A.mCad?A.mAtd/A.mCad*100:0,0)+'%).'+(S.setor?' O valor vendido por setor não é separado na base de vendas.':'')+'</p></div>';
+  h+=relBlock(list);
+  h+=cliBlock(list);
+  h+=prodBlock(list);
+  h+=unitCards(list,A);
+  h+=regBlock(A);
+  // setores
+  var V=vocRows(A),show=S.allSetores?V.rows:V.rows.slice(0,7),mx=V.rows.length?V.rows[0].cad:1;
+  if(!S.uex){
+  h+='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Vocação e atendimento por setor</h3></div><p class="hint" style="margin:6px 0 0">Clique em um setor para filtrar mapa e cards.</p><div class="rows srows">';
+  show.forEach(function(r){
+    var lv=setorLevelFor(list,r.id),spec=(r.lq>=1.5&&r.cad>=10);
+    h+='<button type="button" class="row srow'+(S.setor===r.id?' hl':'')+'" data-set="'+r.id+'"><span class="nm"><span>'+esc(setorName(r.id))+'</span>'+(spec?'<em class="star" title="Especialização: concentração '+fmt(r.lq,1)+'× a média do Estado">★</em>':'')+'</span><span class="bar2"><i class="c" style="width:'+(r.cad/mx*100)+'%"></i><i class="a" style="width:'+(r.atd/mx*100)+'%"></i></span><span class="val">'+fmt(r.cad)+'<small>'+fmt(r.cad?r.atd/r.cad*100:0,(r.cad&&r.atd/r.cad<0.1)?1:0)+'%</small></span>'+chip(null,lv)+'</button>';
+  });
+  h+='</div>';
+  if(V.rows.length>7)h+='<button type="button" class="link" data-toggle="allSetores" style="margin-top:8px">'+(S.allSetores?'Mostrar menos':'Ver todos os '+V.rows.length+' setores')+'</button>';
+  h+='<div class="leg" style="margin-top:10px"><span><i style="background:#f3c25b"></i>Cadastradas</span><span><i style="background:#6fbf55"></i>Atendidas</span><span><em class="star">★</em>Especialização</span></div></div>';
+  // oportunidades priorizadas
+  var cl=A.cls,ct=cl.direto+cl.rede+cl.lacuna+cl.validar;
+  h+='<div class="blk"><h3 class="sec">Oportunidades por critério de competência</h3><div class="stack" style="margin-top:2px">'+["direto","rede","lacuna","validar"].map(function(k){return '<span data-bm="cls:'+k+'" style="cursor:pointer;width:'+(ct?cl[k]/ct*100:0)+'%;background:'+CLS[k].c+'" title="'+CLS[k].n+'"></span>'}).join("")+'</div><div class="clsl">';
+  ["direto","rede","lacuna","validar"].forEach(function(k){h+='<div'+bmA('cls:'+k,' style="cursor:pointer"')+'><i style="background:'+CLS[k].c+'"></i><span><b>'+CLS[k].n+'</b><small>'+CLS[k].d+'</small></span><em>'+fmt(cl[k])+'</em></div>'});
+  h+='</div></div>';
+  }else h+='<p class="hint" style="margin-top:14px">Com uma unidade selecionada, o mapa mostra só os atendimentos dela. Vocação e critérios por setor consideram todas as unidades: remova o filtro para vê-los.</p>';
+  // maiores oportunidades (municípios)
+  if(A.per.length>1){
+    var top=A.per.slice().sort(function(a,b){return (b.cad-b.atd)-(a.cad-a.atd)}).slice(0,6),mo=top.length?top[0].cad-top[0].atd:1;
+    h+='<div class="blk"><h3 class="sec">Maiores oportunidades por município</h3><div class="rows">';
+    top.forEach(function(o){var op=o.cad-o.atd;h+='<button type="button" class="row" data-c="'+o.m.c+'"><span class="nm">'+dotHtml(o.m.r)+'<span>'+esc(o.m.n)+'</span></span><span class="bar"><i style="width:'+(mo?op/mo*100:0)+'%;background:#f3c25b"></i></span><span class="val">'+fmt(op)+(o.v?'<small>'+mv(o.v)+' vendidos</small>':'')+'</span></button>'});
+    h+='</div><p class="hint">Indústrias cadastradas ainda sem atendimento.</p></div>';
+  }
+  // porte
+  if(!S.setor){
+    var pn=["Micro","Pequeno","Médio/Grande"];
+    h+='<div class="blk"><h3 class="sec">Penetração por porte</h3><div class="rows">';
+    pn.forEach(function(n,i){var p=A.cadP[i]?A.atdP[i]/A.cadP[i]*100:0;h+='<div class="row static"><span class="nm"><span>'+n+'</span></span><span class="bar"><i style="width:'+Math.min(100,p*2.5)+'%;background:#6fbf55"></i></span><span class="val">'+fmt(A.atdP[i])+' / '+fmt(A.cadP[i])+'<small>'+fmt(p,1)+'%</small></span></div>'});
+    h+='</div></div>';
+  }
+  var g=combos[comboKey()];
+  if(!S.rel)h+=concHtml();
+  h+='<p class="hint fonte">Chave de cruzamento: CNPJ de 14 dígitos. Clientes B2B de '+ENTN[S.ent]+' ('+YEARN[S.year]+') fora do cadastro industrial (comércio, serviços, outras UFs): '+fmt(g.tot-g.loc)+' empresas, não entram na penetração.</p>';
+  return h;
+}
+function renderComp(){
+  var g0=S.grp,u0=S.uex;S.grp="b2b";S.uex="";
+  var list=current(),A=indAgg(list),regs=regionsOf(list),h="";S.grp=g0;S.uex=u0;
+  var units=[];regs.forEach(function(r){(CP.regUnits[r]||[]).forEach(function(u){if(units.indexOf(u)<0)units.push(u)})});
+  var known=units.length>0,show=known?units:CP.units;
+  var V=vocRows(A);
+  var tot=A.cls.direto+A.cls.rede+A.cls.lacuna+A.cls.validar;
+  // aderência calculada sobre todas as indústrias da seleção (cadastro)
+  var ad={direto:0,rede:0,lacuna:0,validar:0},all=0;
+  list.forEach(function(m){var d=IND[m.c];if(!d)return;for(var s in d.s){ad[clsOf(m.r,+s)]+=d.s[s];all+=d.s[s]}});
+  h+='<p class="eyebrow">Regras de competência</p><h2 class="ptitle">'+esc(selTitle())+'</h2>';
+  h+='<p class="psub">'+(known?'Competência técnica das unidades do território cruzada com a vocação industrial dos municípios.':'A matriz de competências está validada para a região metropolitana. Aqui, a demanda entra pela unidade do território e segue em rede para as unidades de referência.')+'</p>';
+  h+='<div class="blk"><h3 class="sec">Aderência da competência à vocação</h3><div class="grid2">';
+  h+='<div class="kpi"'+bmA('cls:direto')+'><div class="l">Atendimento direto</div>'+big(fmt(all?ad.direto/all*100:0,0)+'%')+'</div>';
+  h+='<div class="kpi"'+bmA('cls:rede')+'><div class="l">Em rede (referência)</div>'+big(fmt(all?ad.rede/all*100:0,0)+'%')+'</div></div>';
+  h+='<div class="stack" style="margin-top:12px">'+["direto","rede","lacuna","validar"].map(function(k){return '<span data-bm="cls:'+k+'" style="cursor:pointer;width:'+(all?ad[k]/all*100:0)+'%;background:'+CLS[k].c+'" title="'+CLS[k].n+': '+fmt(ad[k])+'"></span>'}).join("")+'</div>';
+  h+='<div class="leg">'+["direto","rede","lacuna","validar"].map(function(k){return '<span><i style="background:'+CLS[k].c+'"></i>'+CLS[k].n+' '+fmt(all?ad[k]/all*100:0,0)+'%</span>'}).join("")+'</div>';
+  h+='<p class="hint">Percentual das '+fmt(all)+' indústrias cadastradas na seleção, pelo setor principal do CNAE.</p></div>';
+  // matriz
+  var rowsV=S.allMatrix?CP.setores.filter(function(s){return s.id}).map(function(s){var f=V.rows.filter(function(r){return r.id===s.id})[0];return f||{id:s.id,cad:0,share:0,lq:0}}).sort(function(a,b){return b.cad-a.cad}):V.rows.filter(function(r){return r.id&&r.cad>0});
+  h+='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Matriz por setor'+(known?'':' (todas as unidades)')+'</h3><div class="seg"><button type="button" data-mx="0" aria-pressed="'+(!S.allMatrix)+'">Da seleção</button><button type="button" data-mx="1" aria-pressed="'+(!!S.allMatrix)+'">28 setores</button></div></div>';
+  h+='<div class="mx" style="--n:'+show.length+'"><div class="mh"><span></span>'+show.map(function(u){return '<span class="uh"><b>'+esc(UNAME[u]||u)+'</b></span>'}).join("")+'<span class="st">Situação</span></div>';
+  rowsV.forEach(function(r){
+    var cl=regs.length===1?clsOf(regs[0],r.id):(function(){var best="validar";regs.forEach(function(rg){var c=clsOf(rg,r.id);if(c==="direto")best="direto";else if(c==="rede"&&best!=="direto")best="rede";else if(c==="lacuna"&&best==="validar")best="lacuna"});return best})();
+    var spec=(r.lq>=1.5&&r.cad>=10);
+    h+='<div class="mr"><span class="mn" title="'+esc(SETOR[r.id].desc)+'">'+esc(SETOR[r.id].nome)+(spec?' <em class="star">★</em>':'')+(r.cad?'<small>'+fmt(r.cad)+' ind.</small>':'')+'</span>'+show.map(function(u){var l=lvlOf(r.id,u),note=CP.notes[r.id+"|"+u];return '<span class="mc">'+(l==="R"?'<i class="dr" title="Referência'+(note?': '+esc(note):'')+'"></i>':(l==="P"?'<i class="dp" title="Padrão"></i>':''))+'</span>'}).join("")+'<span class="st"><u style="background:'+CLS[cl].c+'" title="'+CLS[cl].n+'"></u></span></div>';
+  });
+  h+='</div><div class="leg" style="margin-top:10px"><span><i class="dr"></i>Referência</span><span><i class="dp"></i>Padrão</span><span><em class="star">★</em>Especialização</span></div>';
+  h+='<div class="leg" style="margin-top:6px">'+["direto","rede","lacuna","validar"].map(function(k){return '<span><i style="background:'+CLS[k].c+'"></i>'+CLS[k].n+'</span>'}).join("")+'</div></div>';
+  // regras
+  h+='<div class="blk"><h3 class="sec">Regras de atendimento prioritário</h3><ol class="rules">'+
+   '<li><b>Entrada pelo território.</b> Toda demanda entra pela unidade da área de abrangência do município.</li>'+
+   '<li><b>Competência Padrão.</b> A unidade atende as áreas oferecidas regularmente ao seu território.</li>'+
+   '<li><b>Competência de Referência.</b> Alcance estadual: a unidade tem prioridade nas demandas do setor, inclusive de outros territórios.</li>'+
+   '<li><b>Sem competência local.</b> Inicia o atendimento em rede e a unidade de origem acompanha o cliente.</li></ol></div>';
+  return h;
+}
+function sizeBubbles(){
+  // raio em px de tela
+}
+var BML={atd:"Clientes atendidos",val:"Valor vendido",opp:"Oportunidades não atendidas","cls:direto":"Atendimento direto","cls:rede":"Em rede (referência)","cls:lacuna":"Lacuna de competência","cls:validar":"A validar"};
+function bmActive(){var b=S.bm;if(!b||(S.tab!=="ind"&&S.tab!=="comp"))return "";if(isCM()&&b!=="atd"&&b!=="val")return "";if(!isCM()&&S.tab==="comp"&&b.indexOf("cls:")!==0)return "";return b}
+function bmGreen(b){return b==="atd"||b==="val"}
+function bmVal(c,b){
+  var d=IND[c];if(!d)return 0;var a=d.a[comboKey()],sf=S.setor;
+  var atd=a?(S.uex?(a.u[S.uex]||0):(sf?(a.s[sf]||0):a.t)):0,cad=sf?(d.s[sf]||0):d.t;
+  if(b==="atd")return atd;
+  if(b==="val")return a?(S.uex?(a.uv[S.uex]||0):a.v):0;
+  if(b==="opp")return Math.max(0,cad-atd);
+  if(b.indexOf("cls:")===0){var k=b.slice(4),n=0,m=byCode[c];for(var x in d.s){if(sf&&+x!==sf)continue;if(clsOf(m.r,+x)!==k)continue;n+=d.s[x]-(S.tab==="comp"?0:((a&&a.s[x])||0))}return n}
+  return 0}
+function bmCodes(b){return filtered().filter(function(m){return bmVal(m.c,b)>0}).map(function(m){return m.c})}
+var CONCM={};
+function bmA(b,extra){return ' data-bm="'+b+'" role="button" tabindex="0" aria-pressed="'+(b!==""&&S.bm===b)+'"'+(extra||"")}
+function renderBubLegBm(){return S.bm&&bmActive()?'<div class="ol"><span><i class="'+(bmGreen(S.bm)?'ba':'bc')+'"></i>'+BML[S.bm]+'</span></div><p>Clique de novo no card para voltar.</p>':""}
+function drawBubbles(){
+  gB.innerHTML="";bubEls=[];
+  if(S.view==="top"){drawTop();return}
+  if(S.view!=="opp")return;
+  var list=current(),key=comboKey(),sf=S.setor,items=[];
+  var PC=(S.tab==="pros"&&PRS==="ready")?prosCalc().byM:null,bmo=bmActive();
+  function val(m){if(PC)return {cad:PC[m.c]||0,atd:0};var d=IND[m.c];if(!d)return null;var a=d.a[key];if(bmo){var bv=bmVal(m.c,bmo);return bv>0?{cad:bv,atd:0,cm:bmGreen(bmo),bm:bmo}:null}var at=a?(S.uex?(a.u[S.uex]||0):(sf?(a.s[sf]||0):a.t)):0;return isCM()?{cad:at,atd:0,cm:true}:{cad:sf?(d.s[sf]||0):d.t,atd:at}}
+  if(S.grain==="reg"){
+    var g={};
+    list.forEach(function(m){var v=val(m);if(!v)return;var o=g[m.r]||(g[m.r]={name:m.r,cad:0,atd:0,x:0,y:0,w:0,codes:[]});o.codes.push(m.c);o.cad+=v.cad;o.atd+=v.atd;o.x+=m.cx*v.cad;o.y+=m.cy*v.cad;o.w+=v.cad});
+    Object.keys(g).forEach(function(k){var o=g[k];if(o.w>0)items.push({name:o.name,codes:o.codes,cad:o.cad,atd:o.atd,x:o.x/o.w,y:o.y/o.w,reg:true})});
+  }else{
+    list.forEach(function(m){var v=val(m);if(v&&v.cad>0)items.push({name:m.n,c:m.c,codes:[m.c],cad:v.cad,atd:v.atd,x:m.cx,y:m.cy})});
+  }
+  items.sort(function(a,b){return b.cad-a.cad});
+  var mx=items.length?items[0].cad:1,rmax=Math.min(S.grain==="reg"?54:40,20+Math.sqrt(items.length)*3)*Math.min(1,Math.max(.55,svgSize().w/760));
+  var ns="http://www.w3.org/2000/svg";
+  items.forEach(function(it){
+    var r=Math.max(2.4,rmax*Math.sqrt(it.cad/mx)),ra=it.atd?Math.max(S.uex?3.6:1.6,rmax*Math.sqrt(it.atd/mx)):0;
+    var g=document.createElementNS(ns,"g");g.setAttribute("class","bub");
+    var h=it.cm?'<circle class="ba big" r="'+r.toFixed(1)+'"/>':'<circle class="bc" r="'+r.toFixed(1)+'"'+(bmo&&bmo.indexOf("cls:")===0?' style="fill:'+CLS[bmo.slice(4)].c+'"':'')+'/>';
+    if(ra)h+='<circle class="ba" r="'+ra.toFixed(1)+'"/>';
+    if(r>=11)h+='<text class="bl" y="4">'+(bmo==="val"?mv(it.cad):fmt(it.cad))+'</text>';
+    if(it.reg)h+='<text class="bn" y="'+(r+13)+'">'+esc(it.name.replace("Unidigital / Unidades Móveis","Unidigital"))+'</text>';
+    g.innerHTML=h;gB.appendChild(g);bubEls.push({g:g,codes:it.codes,x:it.x,y:it.y,r:r,lab:g.querySelector('.bl'),nm:g.querySelector('.bn'),name:it.name});
+  });
+  var px=view.w/svgSize().w;
+  bubEls.forEach(function(b){b.g.setAttribute("transform","translate("+b.x+","+b.y+") scale("+px+")")});
+  placeBubLabels();
+}
+function placeBubLabels(){
+  if(!bubEls.length)return;
+  var s=svgSize(),px=view.w/s.w,placed=[];
+  bubEls.forEach(function(b){
+    var sx=(b.x-view.x)/px+(b.ox||0),sy=(b.y-view.y)/px+(b.oy||0);
+    [b.lab,b.nm].forEach(function(t,i){
+      if(!t)return;
+      var txt=i?b.name:t.textContent,w=txt.length*6.6+8,yy=i?sy+b.r+8:sy;
+      var bx=[sx-w/2,yy-8,sx+w/2,yy+8],ok=sx>0&&sy>0&&sx<s.w&&sy<s.h;
+      if(ok)for(var j=0;j<placed.length;j++){var q=placed[j];if(bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]){ok=false;break}}
+      if(!i&&ok&&b.r<w*0.36&&b.r<12)ok=false;
+      t.style.display=ok?'':'none';if(ok)placed.push(bx);
+    });
+  });
+}
+function renderOLeg(){
+  var L=$("#oleg");
+  if(S.view==="abr"){L.classList.remove("on");L.innerHTML="";return}
+  if(S.view==="top"){
+    L.innerHTML='<div class="t"><span>100+ maiores contribuintes</span></div><div class="ol"><span><i class="ba" style="background:#0aa5c2;border-color:#0aa5c2"></i>Com venda</span><span><i class="bs"></i>Sem venda</span></div><p>Área da bolha proporcional à contribuição média SENAI + SESI. O número é a posição no ranking.</p>';
+    L.classList.add("on");return;
+  }
+  var pr=(S.tab==="pros"&&PRS==="ready");
+  L.innerHTML='<div class="t"><span>'+(pr?'Prospecção':'Oportunidades')+'</span><div class="seg"><button type="button" data-grain="mun" aria-pressed="'+(S.grain==="mun")+'">Municípios</button><button type="button" data-grain="reg" aria-pressed="'+(S.grain==="reg")+'">Regiões</button></div></div>'+
+   (pr?'<div class="ol"><span><i class="bc"></i>Indústrias na lista de prospecção</span></div><p>Acompanha os filtros da aba Prospecção.</p>':renderBubLegBm()?renderBubLegBm():
+   (isCM()?'<div class="ol"><span><i class="ba"></i>Clientes atendidos · '+esc(GRPN[S.grp])+' · '+ENTN[S.ent]+' · '+YEARN[S.year]+'</span></div>':'<div class="ol"><span><i class="bc"></i>Indústrias cadastradas</span><span><i class="ba"></i>Atendidas '+(S.uex?esc(S.uex):ENTN[S.ent])+' · '+YEARN[S.year]+'</span></div>')+'<p>Área da bolha proporcional à quantidade. Chave: CNPJ.</p>');
+  L.classList.add("on");
+}
+function setView(v){
+  if(v!==S.view){S.bm="";S.rel=""}
+  S.view=v;
+  document.querySelectorAll(".vsw button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===v)});
+  var X=["ind","top","pros"];
+  if(v==="opp"){if(S.tab!=="ind"&&S.tab!=="comp"&&S.tab!=="pros"){if(X.indexOf(S.tab)<0)S.prevTab=S.tab;S.tab="ind"}}
+  else if(v==="top"){if(X.indexOf(S.tab)<0)S.prevTab=S.tab;S.tab="top";topInit()}
+  else if(X.indexOf(S.tab)>-1){S.tab=(S.prevTab&&X.indexOf(S.prevTab)<0)?S.prevTab:"perfil"}
+  tabChanged=true;
+  update(false);
+}
+var tabChanged=false;
+function topInit(){if(S.topInit)return;S.topInit=1;S.ent="ambos";S.year="all"}
+
+/* ---------- v3: valor/produtos, 100+ e prospecção ---------- */
+var TOP=[],TOPR={},TOPCL=null,topC={},PR=null,PRS="idle",DL={save:function(o){return new Promise(function(res){var u=URL.createObjectURL(o.data),l=document.createElement("a");l.href=u;l.download=o.filename;document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove();res()},500)})}};
+S.tst="all";S.prod="";S.topSel=-1;S.allTop=false;S.allProd=false;S.allCli=false;S.rel="";S.expState="";
+S.pf={prio:"all",porte:"all",sit:"opp",dest:"all"};
+var STOPW={de:1,da:1,do:1,das:1,dos:1,e:1,em:1,para:1,a:1,o:1};
+function tcase(n){var w=n.toLowerCase().split(/(\s+|\/|-)/);return w.map(function(x,i){return (i>0&&STOPW[x])?x:(x.length>1&&/^[a-zà-ú]/.test(x)?x.charAt(0).toUpperCase()+x.slice(1):x)}).join("")}
+function pname(x){x=String(x);return x===x.toUpperCase()?x.charAt(0)+x.slice(1).toLowerCase():x}
+function mv(v){if(!v)return "R$ 0";if(v<1000)return "R$ "+fmt(v,0);var m=money(v);return m.v+" "+m.u}
+function topProducts(list){
+  var set={};list.forEach(function(m){set[m.c]=1});
+  var ent=S.ent,yr=S.year,ar=S.area,gp=S.grp,uex=S.uex?AT.units.indexOf(S.uex):-1,sf=S.setor,acc={};
+  var rc=relCode(),fl=rc!=="x"?relFl(ent,ar,S.prod===""?"all":S.prod,gp):null;if(S.rel==="lead")return [];
+  AT.rows.forEach(function(r){
+    if(ent!=="ambos"&&r[1]!==(ent==="sesi"?1:0))return;
+    if(fl){if(!relIs(fl[r[0]],rc))return}else if(yr!=="all"&&r[2]!==(yr==="2026"?1:0))return;
+    if(ar!=="all"&&r[3]!==+ar)return;
+    if(uex>-1&&r[4]!==uex)return;
+    var c=AT.cl[r[0]];
+    if(gp!=="all"&&c[3]!==GP[gp])return;
+    var mc=rowMun(r);if(!mc||!set[mc])return;
+    if(sf&&c[1]!==sf)return;
+    var o=acc[r[6]]||(acc[r[6]]={p:r[6],v:0,n:{}});o.v+=r[5];o.n[r[0]]=1;
+  });
+  return Object.keys(acc).map(function(k){var o=acc[k];return {p:o.p,v:o.v,n:Object.keys(o.n).length}}).sort(function(a,b){return b.v-a.v});
+}
+function relBlock(list){
+  var set={};list.forEach(function(m){set[m.c]=1});
+  var ent=S.ent,ar=S.area,pr=S.prod===""?"all":S.prod,gp=S.grp,fl=relFl(ent,ar,pr,gp),seen={},N={novo:0,rec:0,ex:0,lead:0},V={novo:0,rec:0,ex:0};
+  AT.rows.forEach(function(r){
+    if(ent!=="ambos"&&r[1]!==(ent==="sesi"?1:0))return;
+    if(ar!=="all"&&r[3]!==+ar)return;
+    if(pr!=="all"&&r[6]!==+pr)return;
+    var c=AT.cl[r[0]];if(gp!=="all"&&c[3]!==GP[gp])return;
+    var mc=rowMun(r);if(!mc||!set[mc])return;
+    if(!c[0]&&gp==="b2b")return;
+    var st=fl[r[0]]===2?"novo":(fl[r[0]]===3?"rec":"ex");
+    var sk=c[0]?r[0]:r[0]+"@"+r[4];if(!seen[sk]){seen[sk]=1;N[st]++}V[st]+=r[5];
+  });
+  if(!isCM()){
+    var kAll=[ent,"all",ar,gp,pr,"x"].join("_");ensureCombo(kAll);
+    list.forEach(function(m){var d=IND[m.c];if(!d)return;var a=d.a[kAll];N.lead+=Math.max(0,d.t-(a?a.t:0))});
+  }
+  var D=[["novo","Novos","Atendidos somente em 2026","#3b82f6"],["rec","Recorrentes","Atendimentos em 2025 e 2026","#7c5cd6"],["ex","Ex-clientes","Atendidos em 2025 e sem atendimento em 2026","#8a94a6"],["lead","Leads","Cadastradas sem nenhum atendimento","#f3c25b"]];
+  var h='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Régua de relacionamento</h3>'+(S.rel?'<button type="button" class="link" data-rel="">Limpar</button>':'')+'</div><p class="hint" style="margin:6px 0 0">Classifica os clientes pelo tempo de atendimento. Clique para filtrar o mapa e os cards'+(S.rel&&S.rel!=="lead"?'; o período passa a ser definido pelo status':'')+'.</p><div class="rel">';
+  D.forEach(function(o){
+    var off=(o[0]==="lead"&&isCM());
+    h+='<button type="button" class="relb'+(S.rel===o[0]?' on':'')+'" data-rel="'+o[0]+'"'+(off?' disabled':'')+' aria-pressed="'+(S.rel===o[0])+'"><i style="background:'+o[3]+'"></i><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span><em>'+(off?'—':fmt(N[o[0]]))+'</em></button>';
+  });
+  h+='</div>'+(isCM()?'<p class="hint">Leads dependem do cadastro de indústrias: disponíveis no grupo B2B.</p>':'')+'</div>';
+  return h;
+}
+function cliBlock(list){
+  var set={};list.forEach(function(m){set[m.c]=1});
+  var ent=S.ent,yr=S.year,ar=S.area,gp=S.grp,uex=S.uex?AT.units.indexOf(S.uex):-1,pr=S.prod,acc={},tot=0;
+  if(S.rel==="lead")return "";
+  var rc=relCode(),fl=rc!=="x"?relFl(ent,ar,pr===""?"all":pr,gp):null;
+  AT.rows.forEach(function(r){
+    if(ent!=="ambos"&&r[1]!==(ent==="sesi"?1:0))return;
+    if(fl){if(!relIs(fl[r[0]],rc))return}else if(yr!=="all"&&r[2]!==(yr==="2026"?1:0))return;
+    if(ar!=="all"&&r[3]!==+ar)return;
+    if(uex>-1&&r[4]!==uex)return;
+    if(pr!==""&&r[6]!==+pr)return;
+    var c=AT.cl[r[0]];if(gp!=="all"&&c[3]!==GP[gp])return;
+    var mc=rowMun(r);if(!mc||!set[mc])return;
+    var o=acc[r[0]]||(acc[r[0]]={i:r[0],v:0,m:{}});o.v+=r[5];o.m[mc]=(o.m[mc]||0)+r[5];tot+=r[5];
+  });
+  var L=Object.keys(acc).map(function(k){return acc[k]}).filter(function(o){return o.v>0}).sort(function(a,b){return b.v-a.v});
+  if(!L.length)return "";
+  var show=S.allCli?L.slice(0,15):L.slice(0,5),mx=L[0].v,GN=["B2B","Governo","Sistema S"];
+  var h='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Principais clientes</h3></div><p class="hint" style="margin:6px 0 0">Maiores valores vendidos na seleção. Clique para focar o município no mapa.</p><div class="rows">';
+  show.forEach(function(o){
+    var c=AT.cl[o.i],mc=Object.keys(o.m).sort(function(a,b){return o.m[b]-o.m[a]})[0],m=byCode[mc],nmx=Object.keys(o.m).length;
+    h+='<button type="button" class="row prow" data-c="'+mc+'" title="'+esc(AT.nm[o.i])+'"><span class="nm"><span>'+esc(tcase(AT.nm[o.i]))+'<small style="display:block;color:var(--muted,#6b7a90);font-weight:500">'+esc(m.n)+(nmx>1?' + '+(nmx-1):'')+' · '+GN[c[3]]+'</small></span></span><span class="bar2"><i style="width:'+(o.v/mx*100)+'%;background:#6fbf55"></i></span><span class="val">'+mv(o.v)+'<small>'+fmt(tot?o.v/tot*100:0,1)+'%</small></span></button>';
+  });
+  h+='</div>';
+  if(L.length>5)h+='<button type="button" class="link" data-toggle="allCli" style="margin-top:8px">'+(S.allCli?'Mostrar menos':'Ver mais clientes')+'</button>';
+  return h+'<p class="hint">'+fmt(L.length)+' clientes na seleção · '+mv(tot)+' vendidos.</p></div>';
+}
+function regBlock(A){
+  var g={},tot=0;A.per.forEach(function(o){if(!o.v)return;var r=o.m.r;g[r]=(g[r]||0)+o.v;tot+=o.v});
+  var L=Object.keys(g).map(function(r){return {r:r,v:g[r]}}).sort(function(a,b){return b.v-a.v});
+  if(!L.length)return "";
+  var mx=L[0].v,h='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Vendas por região de abrangência</h3></div><div class="rows">';
+  L.forEach(function(o){h+='<button type="button" class="row" data-r="'+esc(o.r)+'"><span class="nm">'+dotHtml(o.r)+'<span>'+esc(o.r.replace("Unidigital / Unidades Móveis","Unidigital"))+'</span></span><span class="bar"><i style="width:'+(o.v/mx*100)+'%;background:#6fbf55"></i></span><span class="val">'+mv(o.v)+'<small>'+fmt(tot?o.v/tot*100:0,1)+'%</small></span></button>'});
+  return h+'</div><p class="hint">Total '+mv(tot)+' · soma das regiões da seleção.</p></div>';
+}
+function prodBlock(list){
+  var P=topProducts(list);if(!P.length)return "";
+  var show=S.allProd?P.slice(0,15):P.slice(0,5),mx=P[0].v;
+  var h='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Principais produtos vendidos</h3></div><p class="hint" style="margin:6px 0 0">Valor vendido por grupo de produto. Clique para filtrar o mapa e os cards.</p><div class="rows">';
+  show.forEach(function(o){var nm=pname(AT.prods[o.p]);h+='<button type="button" class="row prow'+(S.prod!==""&&+S.prod===o.p?' hl':'')+'" data-prod="'+o.p+'" title="'+esc(nm)+'"><span class="nm"><span>'+esc(nm)+'</span></span><span class="bar2"><i class="a" style="width:'+(o.v/mx*100)+'%"></i></span><span class="val">'+mv(o.v)+'<small>'+fmt(o.n)+(o.n===1?' cliente':' clientes')+'</small></span></button>'});
+  h+='</div>';
+  if(P.length>5)h+='<button type="button" class="link" data-toggle="allProd" style="margin-top:8px">'+(S.allProd?'Mostrar menos':'Ver mais produtos')+'</button>';
+  return h+'<p class="hint">Considera todo o valor vendido; clientes sem município ficam na sede da unidade executora.</p></div>';
+}
+/* ----- 100+ ----- */
+function ensureTop(){
+  var k=[S.ent,S.year,S.area,S.prod===""?"all":S.prod].join("_");
+  if(topC[k])return topC[k];
+  if(!TOPCL){TOPCL={};var AL={};TOP.forEach(function(t,i){(t.al||[]).forEach(function(r){AL[r]=i})});AT.cl.forEach(function(c,i){var rz=c[4].slice(0,8),ti=TOPR[rz];if(ti===undefined)ti=AL[rz];if(ti!==undefined)TOPCL[i]=ti})}
+  var p=k.split("_"),V=TOP.map(function(){return {v25:0,v26:0,v:0,u:{},pd:{}}});
+  AT.rows.forEach(function(r){
+    var ti=TOPCL[r[0]];if(ti===undefined)return;
+    if(p[0]!=="ambos"&&r[1]!==(p[0]==="sesi"?1:0))return;
+    if(p[1]!=="all"&&r[2]!==(p[1]==="2026"?1:0))return;
+    if(p[2]!=="all"&&r[3]!==+p[2])return;
+    if(p[3]!=="all"&&r[6]!==+p[3])return;
+    var o=V[ti];if(r[2])o.v26+=r[5];else o.v25+=r[5];o.v+=r[5];
+    var un=AT.units[r[4]];o.u[un]=(o.u[un]||0)+r[5];o.pd[r[6]]=(o.pd[r[6]]||0)+r[5];
+  });
+  return topC[k]={V:V};
+}
+function topRows(withStatus){
+  var set={};current().forEach(function(m){set[m.c]=1});var T=ensureTop(),out=[];
+  TOP.forEach(function(t,i){
+    if(!set[t.m])return;var v=T.V[i],com=v.v>0;
+    if(withStatus&&S.tst==="com"&&!com)return;if(withStatus&&S.tst==="sem"&&com)return;
+    out.push({t:t,i:i,v:v,com:com});
+  });
+  return out;
+}
+function drawTop(){
+  var rows=topRows(true);if(!rows.length)return;
+  var s=svgSize(),px=view.w/s.w,ns="http://www.w3.org/2000/svg",mx=Math.max.apply(null,rows.map(function(r){return r.t.ct})),byCity={};
+  rows.forEach(function(r){(byCity[r.t.m]=byCity[r.t.m]||[]).push(r)});
+  Object.keys(byCity).forEach(function(code){
+    var arr=byCity[code].sort(function(a,b){return b.t.ct-a.t.ct}),m=byCode[code],placed=[];
+    arr.forEach(function(r,j){
+      var rad=(7+19*Math.sqrt(r.t.ct/mx))*Math.min(1,Math.max(.5,s.w/760)),ox=0,oy=0;
+      if(j>0){var g2=0,ok=false;while(!ok&&g2<700){g2++;ox=Math.cos(g2*2.4)*g2*1.1;oy=Math.sin(g2*2.4)*g2*1.1;ok=placed.every(function(q){return Math.hypot(q.x-ox,q.y-oy)>=q.r+rad+1})}}
+      placed.push({x:ox,y:oy,r:rad});
+      var g=document.createElementNS(ns,"g");g.setAttribute("class","bub tbg");
+      g.innerHTML='<circle class="tb '+(r.com?'com':'sem')+(S.topSel===r.i?' sel':'')+'" data-i="'+r.i+'" cx="'+ox.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="'+rad.toFixed(1)+'"/><text class="bl" x="'+ox.toFixed(1)+'" y="'+(oy+4).toFixed(1)+'">'+r.t.p+'</text>';
+      gB.appendChild(g);
+      bubEls.push({g:g,codes:[code],x:m.cx,y:m.cy,ox:ox,oy:oy,r:rad,lab:g.querySelector(".bl"),nm:null,name:"",top:r.i});
+    });
+  });
+  bubEls.forEach(function(b){b.g.setAttribute("transform","translate("+b.x+","+b.y+") scale("+px+")")});
+  placeBubLabels();
+}
+function previewTop(i){
+  if(S.view!=="top"){return}
+  bubEls.forEach(function(b){b.g.classList.toggle("hit",i!==null&&b.top===i)});
+  svg.classList.toggle("prev",i!==null);
+}
+function selTop(i){S.topSel=(S.topSel===i?-1:i);if(S.tab!=="top"){S.tab="top";tabChanged=true}S.allTop=S.allTop||S.topSel>=9;refresh();
+  var el=document.querySelector('#panel .trow[data-top="'+i+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest"})}
+function topTip(i){
+  var t=TOP[i],v=ensureTop().V[i],m=byCode[t.m];
+  return '<b>#'+t.p+' · '+esc(t.n)+'</b><div class="r">'+dotHtml(m.r)+esc(m.n)+'</div><div class="m"><span>Contribuição média</span><span>'+mv(t.ct)+'</span></div><div class="m"><span>Vendas no filtro</span><span>'+mv(v.v)+'</span></div><div class="m"><span>Situação</span><span>'+(v.v>0?'Com venda':'Sem venda')+'</span></div>';
+}
+function renderTop(){
+  var all=topRows(false),rows=topRows(true),h="";
+  var nCom=0,nSem=0;all.forEach(function(r){if(r.com)nCom++;else nSem++});
+  var sumCt=0,vend=0,ctSem=0;
+  rows.forEach(function(r){sumCt+=r.t.ct;vend+=r.v.v;if(!r.com)ctSem+=r.t.ct});
+  h+='<p class="eyebrow">Maiores contribuintes</p><h2 class="ptitle">'+esc(selTitle())+'</h2>';
+  h+='<p class="psub">As 100 maiores contribuintes do sistema indústria, cruzadas com as vendas pelo CNPJ raiz (8 primeiros dígitos).</p>';
+  h+=ctrlBar(true);
+  h+='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Empresas</h3><div class="seg" role="group" aria-label="Situação de venda">'+[["all","Todas · "+all.length],["com","Com venda · "+nCom],["sem","Sem venda · "+nSem]].map(function(o){return '<button type="button" data-tst="'+o[0]+'" aria-pressed="'+(S.tst===o[0])+'">'+o[1]+'</button>'}).join("")+'</div></div><div class="grid2" style="margin-top:10px">';
+  h+='<div class="kpi" data-hl="top"><div class="l">Contribuintes <i>no filtro</i></div>'+big(fmt(rows.length),'de '+all.length)+'</div>';
+  h+='<div class="kpi" data-hl="top"><div class="l">Contribuição média <i>SENAI + SESI</i></div>'+big(mv(sumCt))+'</div>';
+  h+='<button type="button" class="kpi" data-tst="com" style="text-align:left;cursor:pointer"><div class="l">Com venda</div>'+big(fmt(nCom),all.length?fmt(nCom/all.length*100,0)+'%':'')+'</button>';
+  h+='<button type="button" class="kpi" data-tst="sem" style="text-align:left;cursor:pointer"><div class="l">Sem venda <i>oportunidade</i></div>'+big(fmt(nSem))+'</button>';
+  h+='<div class="kpi" data-hl="top"><div class="l">Vendas <i>'+ENTN[S.ent]+' · '+YEARN[S.year]+'</i></div>'+big(mv(vend))+'</div>';
+  h+='<div class="kpi" data-hl="top"><div class="l">Contribuição <i>sem venda</i></div>'+big(mv(ctSem))+'</div></div>';
+  h+='<div class="stack" style="margin-top:4px"><span data-tst="com" style="cursor:pointer;width:'+(all.length?nCom/all.length*100:0)+'%;background:#0aa5c2" title="Com venda"></span><span data-tst="sem" style="cursor:pointer;width:'+(all.length?nSem/all.length*100:0)+'%;background:#d6247f" title="Sem venda"></span></div>';
+  h+='<div class="leg" style="margin-top:8px"><span><i style="background:#0aa5c2"></i>Com venda</span><span><i style="background:#d6247f"></i>Sem venda</span></div></div>';
+  var PP={};rows.forEach(function(r){for(var k in r.v.pd){var o=PP[k]||(PP[k]={p:+k,v:0,n:0});o.v+=r.v.pd[k];o.n++}});
+  var PL=Object.keys(PP).map(function(k){return PP[k]}).filter(function(o){return o.v>0}).sort(function(a,b){return b.v-a.v});
+  if(PL.length){
+    var psh=S.allProd?PL.slice(0,15):PL.slice(0,5),pmx=PL[0].v;
+    h+='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Principais produtos vendidos</h3></div><p class="hint" style="margin:6px 0 0">Valor vendido às empresas do 100+ no filtro. Clique para filtrar a lista e o mapa.</p>'+(S.prod!==""?'<div class="fchips"><span class="fchip pk">Produto: '+esc(pname(AT.prods[+S.prod]))+'<button type="button" data-prod="'+S.prod+'" aria-label="Remover filtro de produto">×</button></span></div>':'')+'<div class="rows">';
+    psh.forEach(function(o){var nm=pname(AT.prods[o.p]);h+='<button type="button" class="row prow'+(S.prod!==""&&+S.prod===o.p?' hl':'')+'" data-prod="'+o.p+'" title="'+esc(nm)+'"><span class="nm"><span>'+esc(nm)+'</span></span><span class="bar2"><i class="a" style="width:'+(o.v/pmx*100)+'%"></i></span><span class="val">'+mv(o.v)+'<small>'+fmt(o.n)+(o.n===1?' empresa':' empresas')+'</small></span></button>'});
+    h+='</div>'+(PL.length>5?'<button type="button" class="link" data-toggle="allProd" style="margin-top:8px">'+(S.allProd?'Mostrar menos':'Ver mais produtos')+'</button>':'')+'</div>';
+  }
+  h+='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Ranking de contribuintes</h3><span class="hint" style="margin:0">'+(S.tst==="com"?"Com venda":S.tst==="sem"?"Sem venda":"Todas")+'</span></div><p class="hint" style="margin:6px 0 0">Clique em um contribuinte para ver o detalhe e destacá-lo no mapa.</p><div class="rows trows">';
+  var show=S.allTop?rows:rows.slice(0,9);
+  show.forEach(function(r){
+    var t=r.t,m=byCode[t.m],sel=S.topSel===r.i;
+    h+='<button type="button" class="row trow'+(sel?' hl':'')+'" data-top="'+r.i+'"><span class="pos '+(r.com?'com':'sem')+'">'+t.p+'</span><span class="tn"><b>'+esc(tcase(t.n))+'</b><small>'+esc(m.n)+' · '+esc(t.sg.toLowerCase())+'</small></span><span class="val">'+mv(t.ct)+'<small>'+(r.com?mv(r.v.v)+' vendidos':'sem venda')+'</small></span></button>';
+    if(sel)h+=topDetail(r);
+  });
+  if(!rows.length)h+='<p class="hint">Nenhum contribuinte na seleção com este filtro.</p>';
+  h+='</div>';
+  if(rows.length>9)h+='<button type="button" class="link" data-toggle="allTop" style="margin-top:8px">'+(S.allTop?'Mostrar menos':'Ver todos os '+rows.length+' contribuintes')+'</button>';
+  h+='</div>';
+  // por região
+  var byR={};all.forEach(function(r){var rg=byCode[r.t.m].r,o=byR[rg]||(byR[rg]={r:rg,n:0,com:0,ct:0});o.n++;o.ct+=r.t.ct;if(r.com)o.com++});
+  var rr=Object.keys(byR).map(function(k){return byR[k]}).sort(function(a,b){return b.ct-a.ct}),mx=rr.length?rr[0].ct:1;
+  if(rr.length>1){
+    h+='<div class="blk"><h3 class="sec">Contribuição por região</h3><div class="rows">';
+    rr.forEach(function(o){h+='<button type="button" class="row" data-r="'+esc(o.r)+'"><span class="nm">'+dotHtml(o.r)+'<span>'+esc(o.r.replace("Unidigital / Unidades Móveis","Unidigital"))+'</span></span><span class="bar"><i style="width:'+(o.ct/mx*100)+'%;background:#9bbbe6"></i></span><span class="val">'+mv(o.ct)+'<small>'+o.com+' de '+o.n+' com venda</small></span></button>'});
+    h+='</div></div>';
+  }
+  h+='<p class="hint fonte">Fonte: planilha Vendas × Contribuição (100+). O cruzamento usa o CNPJ raiz: soma as vendas de todos os estabelecimentos da empresa. A situação (com ou sem venda) acompanha os filtros de entidade, período e área.</p>';
+  return h;
+}
+function topDetail(r){
+  var t=r.t,v=r.v,h='<div class="tdet">';
+  h+='<div class="tl"><span><i class="edot" style="background:#f08a5d"></i>Contribuição SENAI</span><b>'+mv(t.cs)+'</b></div><div class="tl"><span><i class="edot" style="background:#6fbf55"></i>Contribuição SESI</span><b>'+mv(t.ce)+'</b></div>';
+  h+='<div class="tl"><span>Funcionários (média)</span><b>'+fmt(t.f)+'</b></div><div class="tl"><span>Vendas 2025 · 2026</span><b>'+mv(v.v25)+' · '+mv(v.v26)+'</b></div>';
+  h+='<div class="tl"><span>Unidade de abrangência</span><b>'+esc(t.ua)+'</b></div><div class="tl"><span>Competência da unidade</span><b>'+esc(t.cp)+'</b></div>';
+  h+='<div class="tl"><span>Na base de indústrias</span><b>'+(t.nb?fmt(t.nb)+(t.nb===1?' estabelecimento':' estabelecimentos')+' em '+t.em.length+(t.em.length===1?' município':' municípios'):'não localizada')+'</b></div>';
+  var pd=Object.keys(v.pd).map(function(k){return [k,v.pd[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,3);
+  if(pd.length)h+='<div class="tl col"><span>Principais produtos</span>'+pd.map(function(p){return '<b>'+esc(pname(AT.prods[p[0]]))+' <em>'+mv(p[1])+'</em></b>'}).join("")+'</div>';
+  var un=Object.keys(v.u).map(function(k){return [k,v.u[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,3);
+  if(un.length)h+='<div class="tl"><span>Unidades executoras</span><b>'+un.map(function(u){return esc(u[0])}).join(", ")+'</b></div>';
+  h+='<div class="tact"><button type="button" class="link" data-rm="'+t.m+'">Filtrar município</button><button type="button" class="link" data-gopros="1">Ver filiais na prospecção</button></div></div>';
+  return h;
+}
+/* ----- prospecção ----- */
+function loadPros(){
+  if(PRS!=="idle")return;PRS="loading";
+  fetch("data/prospect.json").then(function(r){return r.json()}).then(function(j){PR=j;PRS="ready";refresh()}).catch(function(){PRS="error";renderPanel()});
+}
+function prosCalc(){
+  var set={};current().forEach(function(m){set[m.c]=1});
+  var key=[S.ent,S.year,S.area,"b2b",S.prod===""?"all":S.prod].join("_");ensureCombo(key);var G=combos[key],pf=S.pf;
+  var res=[],byP={direto:0,rede:0,lacuna:0,validar:0},byM={},byS={},byPt=[0,0,0],fl={top:0,rz:0},n=PR.c.length;
+  for(var i=0;i<n;i++){
+    var m=PR.m[i];if(!set[m])continue;
+    var st=PR.st[i];if(S.setor&&st!==S.setor)continue;
+    var pt=PR.pt[i];if(pf.porte!=="all"&&pt!==+pf.porte)continue;
+    var c=PR.c[i],sv=G.sv[c]!==undefined;
+    if(pf.sit==="opp"&&sv)continue;if(pf.sit==="atd"&&!sv)continue;
+    var raiz=c.slice(0,8),ti=TOPR[raiz],rzv=G.rz[raiz]!==undefined&&!sv;
+    if(pf.dest==="top"&&ti===undefined)continue;if(pf.dest==="rz"&&!rzv)continue;
+    var pr=clsOf(byCode[m].r,st);byP[pr]++;
+    if(pf.prio!=="all"&&pr!==pf.prio)continue;
+    res.push({i:i,pr:pr,ti:ti,rz:rzv,sv:sv});
+    byM[m]=(byM[m]||0)+1;byS[st]=(byS[st]||0)+1;byPt[pt]++;if(ti!==undefined)fl.top++;if(rzv)fl.rz++;
+  }
+  return {res:res,byP:byP,byM:byM,byS:byS,byPt:byPt,fl:fl,G:G,key:key};
+}
+var PNAME={all:"Todas",direto:"Competência no território",rede:"Atendimento em rede",lacuna:"Lacuna de competência",validar:"A validar"};
+function pseg(attr,val,opts){return '<div class="seg wrap" role="group">'+opts.map(function(o){return '<button type="button" data-'+attr+'="'+o[0]+'" aria-pressed="'+(String(val)===String(o[0]))+'">'+o[1]+'</button>'}).join("")+'</div>'}
+function renderPros(){
+  var h='<p class="eyebrow">Prospecção</p><h2 class="ptitle">'+esc(selTitle())+'</h2><p class="psub">Monte a lista de indústrias para abordagem a partir das oportunidades da seleção e exporte em planilha.</p>';
+  h+=ctrlBar(true);
+  if(PRS==="idle"||PRS==="loading"){loadPros();return h+'<div class="blk"><p class="hint">Carregando a base de indústrias…</p></div>'}
+  if(PRS==="error")return h+'<div class="blk"><p class="hint">Não foi possível carregar a base de indústrias. Recarregue a página.</p></div>';
+  var C=prosCalc(),tot=C.res.length,pf=S.pf;
+  h+='<div class="blk"><h3 class="sec">Refine a lista</h3>';
+  h+='<span class="cl">Prioridade (competência das unidades)</span>'+pseg("pprio",pf.prio,[["all","Todas"],["direto","Direto · "+fmt(C.byP.direto)],["rede","Em rede · "+fmt(C.byP.rede)],["lacuna","Lacuna · "+fmt(C.byP.lacuna)],["validar","A validar · "+fmt(C.byP.validar)]]);
+  h+='<span class="cl">Porte</span>'+pseg("pporte",pf.porte,[["all","Todos"],["0","Micro"],["1","Pequeno"],["2","Médio/Grande"]]);
+  h+='<span class="cl">Situação de atendimento</span>'+pseg("psit",pf.sit,[["opp","Oportunidades"],["atd","Já atendidas"],["all","Todas"]]);
+  h+='<span class="cl">Destaque</span>'+pseg("pdest",pf.dest,[["all","Todas"],["top","100+"],["rz","Filiais de clientes"]]);
+  h+='</div>';
+  h+='<div class="blk"><div class="grid2"><div class="kpi" data-hl="pros"><div class="l">Indústrias <i>na lista</i></div>'+big(fmt(tot))+'</div><div class="kpi" data-hl="pros"><div class="l">Municípios <i>com oportunidade</i></div>'+big(fmt(Object.keys(C.byM).length))+'</div><div class="kpi" data-hl="pros"><div class="l">De empresas <i>100+</i></div>'+big(fmt(C.fl.top))+'</div><div class="kpi" data-hl="pros"><div class="l">Filiais de <i>clientes</i></div>'+big(fmt(C.fl.rz))+'</div></div>';
+  var pt=C.byP.direto+C.byP.rede+C.byP.lacuna+C.byP.validar;
+  h+='<div class="stack" style="margin-top:2px">'+["direto","rede","lacuna","validar"].map(function(k){return '<span style="width:'+(pt?C.byP[k]/pt*100:0)+'%;background:'+CLS[k].c+'" title="'+CLS[k].n+'"></span>'}).join("")+'</div>';
+  h+='<div class="leg" style="margin-top:8px">'+["direto","rede","lacuna","validar"].map(function(k){return '<span><i style="background:'+CLS[k].c+'"></i>'+CLS[k].n+'</span>'}).join("")+'</div></div>';
+  var tm=Object.keys(C.byM).map(function(k){return [k,C.byM[k]]}).sort(function(a,b){return b[1]-a[1]}),mx=tm.length?tm[0][1]:1;
+  if(tm.length>1){
+    h+='<div class="blk"><h3 class="sec">Municípios com mais indústrias na lista</h3><div class="rows">';
+    tm.slice(0,6).forEach(function(o){var m=byCode[o[0]];h+='<button type="button" class="row" data-c="'+m.c+'"><span class="nm">'+dotHtml(m.r)+'<span>'+esc(m.n)+'</span></span><span class="bar"><i style="width:'+(o[1]/mx*100)+'%;background:#f3c25b"></i></span><span class="val">'+fmt(o[1])+'</span></button>'});
+    h+='</div></div>';
+  }
+  var ts=Object.keys(C.byS).map(function(k){return [+k,C.byS[k]]}).sort(function(a,b){return b[1]-a[1]}),ms=ts.length?ts[0][1]:1;
+  if(ts.length>1||S.setor){
+    h+='<div class="blk"><h3 class="sec">Setores na lista</h3><p class="hint" style="margin:6px 0 0">Clique para filtrar a lista, o mapa e os demais blocos.</p><div class="rows">';
+    ts.slice(0,6).forEach(function(o){h+='<button type="button" class="row'+(S.setor===o[0]?' hl':'')+'" data-set="'+o[0]+'"><span class="nm"><span>'+esc(setorName(o[0]))+'</span></span><span class="bar"><i style="width:'+(o[1]/ms*100)+'%;background:#9bbbe6"></i></span><span class="val">'+fmt(o[1])+'</span></button>'});
+    h+='</div></div>';
+  }
+  h+='<div class="blk exp"><h3 class="sec">Exportar planilha de oportunidades</h3><p class="hint" style="margin:6px 0 10px">Planilha .xlsx com '+fmt(tot)+' indústrias: prioridade, município, região, unidades com competência, setor, CNPJ, razão social, contato, endereço, porte, valor vendido e destaque 100+. Segue todos os filtros aplicados no app. Uma segunda aba resume os filtros.</p>';
+  if(DL&&tot>0)h+='<button type="button" class="btn-exp" id="expBtn"'+(S.expState==="busy"?' disabled':'')+'>'+(S.expState==="busy"?'Gerando planilha…':'Exportar '+fmt(tot)+' indústrias (.xlsx)')+'</button>';
+  else if(!tot)h+='<p class="hint">Ajuste os filtros: não há indústrias na lista.</p>';
+  else h+='<p class="hint">A exportação só está disponível quando o app é aberto no Claude.</p>';
+  if(S.expState==="ok")h+='<p class="expmsg ok">Planilha enviada para download.</p>';
+  if(S.expState==="declined")h+='<p class="expmsg">Download cancelado.</p>';
+  if(S.expState==="err")h+='<p class="expmsg err">Não foi possível gerar a planilha. Tente novamente.</p>';
+  h+='</div>';
+  return h;
+}
+/* ----- xlsx ----- */
+var CRCT=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function colL(n){var s="";n++;while(n>0){var r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
+function xe(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"")}
+function xcell(ci,ri,v,st){
+  var r=colL(ci)+ri;
+  if(typeof v==="number")return '<c r="'+r+'" s="'+st+'"><v>'+v+'</v></c>';
+  if(v===""||v===null||v===undefined)return "";
+  return '<c r="'+r+'" t="inlineStr"'+(st?' s="'+st+'"':'')+'><is><t xml:space="preserve">'+xe(v)+'</t></is></c>';
+}
+async function packFile(name,parts){
+  var enc=new TextEncoder(),chunks=[],crc=0xFFFFFFFF,len=0;
+  parts.forEach(function(p){var u=enc.encode(p);for(var i=0;i<u.length;i++)crc=CRCT[(crc^u[i])&255]^(crc>>>8);len+=u.length;chunks.push(u)});
+  crc=(crc^0xFFFFFFFF)>>>0;
+  var blob=new Blob(chunks),data,method=0;
+  if(typeof CompressionStream!=="undefined"){try{data=new Uint8Array(await new Response(blob.stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());method=8}catch(e){data=null}}
+  if(!data){data=new Uint8Array(await blob.arrayBuffer());method=0}
+  return {name:name,crc:crc,len:len,method:method,data:data};
+}
+function zipFiles(files){
+  var enc=new TextEncoder(),out=[],cen=[],off=0;
+  files.forEach(function(f){
+    var nm=enc.encode(f.name),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,f.method,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,f.crc,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.len,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    out.push(h.buffer,nm,f.data);
+    var c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,f.method,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,f.crc,true);c.setUint32(20,f.data.length,true);c.setUint32(24,f.len,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(c.buffer,nm);
+    off+=30+nm.length+f.data.length;
+  });
+  var csz=0;cen.forEach(function(b){csz+=b.byteLength});
+  var e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+  return new Blob(out.concat(cen,[e.buffer]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+var XNS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+var EXCOLS=[["Prioridade",22],["Município",22],["Região de abrangência",24],["Unidades da região",30],["Unidades com competência",34],["Setor (matriz de competências)",28],["CNPJ",20],["Razão social",42],["Nome fantasia",28],["Matriz/Filial",12],["CNAE principal",12],["Descrição CNAE",46],["Porte",14],["Início da atividade",14],["Capital social (R$)",16],["Telefone",16],["E-mail",30],["Endereço",42],["Bairro",22],["CEP",11],["Situação",16],["Valor vendido no filtro (R$)",18],["Raiz com venda no filtro (R$)",18],["100+ (posição)",12]];
+var PORTEN=["Micro","Pequeno","Médio/Grande"];
+function fmtCnpj(c){return c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,"$1.$2.$3/$4-$5")}
+function filtersSummary(C){
+  var cur=current(),rows=[];
+  rows.push(["Recorte geográfico",S.picks.length?S.picks.map(function(c){return byCode[c].n}).join(", "):(S.regions.size?Array.from(S.regions).join(", "):"Estado de Goiás (todas as regiões)")]);
+  if(S.unit)rows.push(["Unidade (filtro lateral)",(UNITS[S.unit]||{}).label||S.unit]);
+  rows.push(["Municípios no recorte",String(cur.length)]);
+  rows.push(["Atendimento por",ENTN[S.ent]]);rows.push(["Período",YEARN[S.year]]);rows.push(["Área de atendimento",AREAN[S.area]]);
+  if(S.prod!=="")rows.push(["Produto",AT.prods[+S.prod]]);
+  rows.push(["Setor",S.setor?setorName(S.setor):"Todos"]);
+  rows.push(["Prioridade",PNAME[S.pf.prio]]);rows.push(["Porte",S.pf.porte==="all"?"Todos":PORTEN[+S.pf.porte]]);
+  rows.push(["Situação de atendimento",{opp:"Oportunidades (não atendidas)",atd:"Já atendidas",all:"Todas"}[S.pf.sit]]);
+  rows.push(["Destaque",{all:"Todas",top:"Empresas 100+",rz:"Filiais de clientes (raiz com venda)"}[S.pf.dest]]);
+  rows.push(["Indústrias na lista",String(C.res.length)]);
+  ["direto","rede","lacuna","validar"].forEach(function(k){rows.push(["  "+CLS[k].n,String(C.res.filter(function(r){return r.pr===k}).length)])});
+  rows.push(["Gerado em",new Date().toLocaleString("pt-BR")]);
+  rows.push(["Fonte","Base de indústrias de Goiás (cadastro); vendas SESI/SENAI cruzadas por CNPJ; planilha 100+ por CNPJ raiz; matriz de competências SENAI; abrangência SENAI Goiás."]);
+  rows.push(["Observação","Prioridade: competência no território = unidade da região com competência (matriz); em rede = unidade de referência atende; lacuna = sem unidade com competência; a validar = região sem matriz mapeada. Matriz validada apenas para as unidades da Região Metropolitana e Aparecida/Charuri."]);
+  return rows;
+}
+async function buildXlsxBlob(){
+  var C=prosCalc(),Rk={direto:0,rede:1,lacuna:2,validar:3},regU={},res=C.res.slice();
+  res.sort(function(a,b){
+    if(Rk[a.pr]!==Rk[b.pr])return Rk[a.pr]-Rk[b.pr];
+    var ta=a.ti!==undefined?0:1,tb=b.ti!==undefined?0:1;if(ta!==tb)return ta-tb;
+    var pa=PR.pt[a.i],pb=PR.pt[b.i];if(pa!==pb)return pb-pa;
+    var ma=byCode[PR.m[a.i]].n,mb=byCode[PR.m[b.i]].n;if(ma!==mb)return ma<mb?-1:1;
+    return PR.rs[a.i]<PR.rs[b.i]?-1:1;
+  });
+  function unitsOf(r){return regU[r]||(regU[r]=Object.keys(UNITS).filter(function(u){return UNITS[u].regions.indexOf(r)>-1}).map(function(u){return UNITS[u].label}).join(", "))}
+  function compUnits(pr,r,st){
+    if(pr==="direto")return (CP.regUnits[r]||[]).filter(function(u){return lvlOf(st,u)}).map(function(u){return (UNAME[u]||u)+" ("+(lvlOf(st,u)==="R"?"Referência":"Padrão")+")"}).join(", ");
+    if(pr==="rede")return refUnits(st).map(function(u){return (UNAME[u]||u)+" (Referência)"}).join(", ");
+    return pr==="validar"?"Matriz local a validar":"Sem unidade com competência mapeada";
+  }
+  var head='<row r="1" ht="32" customHeight="1">'+EXCOLS.map(function(c,i){return xcell(i,1,c[0],1)}).join("")+'</row>';
+  var parts=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet '+XNS+'><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+EXCOLS.map(function(c,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+c[1]+'" customWidth="1"/>'}).join("")+'</cols><sheetData>',head];
+  var buf=[],G=C.G;
+  for(var k=0;k<res.length;k++){
+    var o=res[k],i=o.i,m=byCode[PR.m[i]],st=PR.st[i],c=PR.c[i],raiz=c.slice(0,8);
+    var vals=[CLS[o.pr].n,m.n,m.r,unitsOf(m.r),compUnits(o.pr,m.r,st),setorName(st),fmtCnpj(c),PR.rs[i],PR.nf[i],PR.mf[i]?"Filial":"Matriz",PR.cn[i],PR.dsc[PR.ds[i]],PORTEN[PR.pt[i]],PR.ini[i],PR.cap[i],PR.tel[i],PR.em[i],PR.lg[i],PR.br[i],PR.cep[i],o.sv?"Atendida":"Oportunidade",G.sv[c]||0,G.rz[raiz]||0,o.ti!==undefined?TOP[o.ti].p:""];
+    var r=k+2,row='<row r="'+r+'">';
+    for(var j=0;j<vals.length;j++){var v=vals[j];row+=xcell(j,r,v,(j===14||j===21||j===22)?3:(j===23&&typeof v==="number"?4:0))}
+    buf.push(row+"</row>");
+    if(buf.length>=1000){parts.push(buf.join(""));buf=[]}
+  }
+  if(buf.length)parts.push(buf.join(""));
+  parts.push('</sheetData><autoFilter ref="A1:'+colL(EXCOLS.length-1)+(res.length+1)+'"/></worksheet>');
+  var sum=filtersSummary(C),sp=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet '+XNS+'><cols><col min="1" max="1" width="30" customWidth="1"/><col min="2" max="2" width="110" customWidth="1"/></cols><sheetData>'];
+  sp.push('<row r="1">'+xcell(0,1,"Planilha de oportunidades · SENAI Goiás",2)+'</row>');
+  sum.forEach(function(r,j){sp.push('<row r="'+(j+3)+'">'+xcell(0,j+3,r[0],5)+xcell(1,j+3,r[1],0)+'</row>')});
+  sp.push('</sheetData></worksheet>');
+  var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet '+XNS+'><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF164194"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF164194"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>';
+  var files=await Promise.all([
+    packFile("[Content_Types].xml",['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>']),
+    packFile("_rels/.rels",['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']),
+    packFile("xl/workbook.xml",['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook '+XNS+' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Oportunidades" sheetId="1" r:id="rId1"/><sheet name="Filtros e resumo" sheetId="2" r:id="rId2"/></sheets></workbook>']),
+    packFile("xl/_rels/workbook.xml.rels",['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']),
+    packFile("xl/styles.xml",[styles]),
+    packFile("xl/worksheets/sheet1.xml",parts),
+    packFile("xl/worksheets/sheet2.xml",sp)
+  ]);
+  return zipFiles(files);
+}
+function doExport(){
+  if(!DL||S.expState==="busy")return;
+  S.expState="busy";renderPanel();
+  setTimeout(function(){
+    buildXlsxBlob().then(function(b){
+      var d=new Date(),pad=function(n){return (n<10?"0":"")+n};
+      return DL.save({filename:"oportunidades_senai_goias_"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+".xlsx",data:b});
+    }).then(function(){S.expState="ok"},function(e){S.expState=(e&&e.code==="declined")?"declined":"err"}).then(function(){renderPanel()});
+  },40);
+}
+if(location.hash==="#teste")window.__exp=buildXlsxBlob;
+function goTab(t){
+  if(t!==S.tab){S.bm="";if(t!=="ind"&&t!=="comp")S.rel=""}
+  S.tab=t;tabChanged=true;
+  var nv=S.view;
+  if(t==="top"){nv="top";topInit()}else if(t==="pros")nv="opp";else if(nv==="top"&&t!=="perfil")nv="opp";
+  if(nv!==S.view){
+    if(nv!=="abr"&&["ind","comp","pros","top"].indexOf(S.view)<0&&S.view==="abr")S.prevTab=S.prevTab||"perfil";
+    S.view=nv;document.querySelectorAll(".vsw button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===nv)});update(false);
+  }else renderPanel();
+}
+
+$("#panel").addEventListener("mouseover",function(e){var r=e.target.closest&&e.target.closest("[data-top]");if(S.view==="top"){previewTop(r?+r.dataset.top:null);if(r)hlMap([TOP[+r.dataset.top].m])}});
+$("#panel").addEventListener("mouseleave",function(){previewTop(null)});
+
+/* ---------- carga ---------- */
+function setupUnits(){
+  UNITS={};
+  var regs=[];munis.forEach(function(m){if(regs.indexOf(m.r)<0)regs.push(m.r)});
+  CAPUNITS.forEach(function(u){UNITS[u]={label:u,regions:["Região Metropolitana"],seat:"Goiânia",group:"Unidades da capital (Região Metropolitana)"}});
+  regs.forEach(function(r){
+    if(r==="Região Metropolitana"||r===SHARED)return;
+    var digital=r==="Unidigital / Unidades Móveis";
+    UNITS[r]={label:digital?"Unidigital e unidades móveis":(r==="Aparecida / Charuri"?"Aparecida e Charuri":(r==="Roberto Mange"?"Roberto Mange":r)),regions:[r],seat:SEATS[r]||"",shared:(r==="Goianésia"||r==="Niquelândia"),group:digital?"Atendimento digital e móvel":"Unidades regionais"};
+  });
+}
+function start(rows,mt){
+  munis=rows;meta=mt;
+  munis.forEach(function(m){byCode[m.c]=m;byName[m.n]=m;GOPIB+=m.pib;GOPOP+=m.pop});
+  rows.forEach(function(m){m.rk=m.rk||{}});
+  setupUnits();
+  REGCOUNT=new Set(munis.map(function(m){return m.r})).size;
+  $("#hR").textContent=REGCOUNT;
+  $("#hN").textContent=munis.length;
+  $("#hP").textContent=fmt(GOPOP/1e6,2)+" mi";
+  CP.setores.forEach(function(x){SETOR[x.id]=x});
+  Object.keys(IND).forEach(function(c){var d=IND[c];GOTOT+=d.t;for(var k in d.s)GOSET[k]=(GOSET[k]||0)+d.s[k]});
+  gB=$("#bub");
+  buildMap();buildFilters();
+  window.addEventListener("resize",function(){applyView()});
+  view.w=1000;applyView();
+  update(false);
+  requestAnimationFrame(function(){fitTo(munis,false)});
+}
+Promise.all([fetch("data/municipios.json").then(function(r){return r.json()}),fetch("data/meta.json").then(function(r){return r.json()}),fetch("data/industrias.json").then(function(r){return r.json()}),fetch("data/competencias.json").then(function(r){return r.json()}),fetch("data/atend.json").then(function(r){return r.json()}),fetch("data/top100.json").then(function(r){return r.json()}),fetch("data/setores.json").then(function(r){return r.json()})])
+ .then(function(r){r[2].forEach(function(x){x.a={};IND[x.c]=x});r[0].forEach(function(m){if(!IND[m.c])IND[m.c]={c:m.c,t:0,s:{},p:[0,0,0],a:{}}});CP=r[3];AT=r[4];TOP=r[5];SEC=r[6];TOP.forEach(function(t,i){TOPR[t.r]=i});start(r[0],r[1]);try{if(window.claude&&claude.use)claude.use("downloads").then(function(d){DL=d;if(S.tab==="pros")renderPanel()},function(){})}catch(e){}})
+ .catch(function(err){$("#panel").innerHTML='<p class="eyebrow">Não foi possível carregar os dados</p><p class="psub">Recarregue a página. Detalhe: '+esc(err.message)+'</p>'});
+})();
+</script>
+</body>
+</html>
