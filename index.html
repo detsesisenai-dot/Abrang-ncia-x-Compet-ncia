@@ -190,6 +190,37 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:292px minmax(0,1fr) 
 .leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font:400 13px/16px var(--font);color:var(--descritor)}
 .leg span{display:inline-flex;align-items:center;gap:6px}
 .leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#jv{position:absolute;left:16px;bottom:16px;z-index:12;font-family:var(--font)}
+#jvbtn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--azul);color:#fff;border-radius:999px;padding:11px 18px 11px 14px;font:700 14px/16px var(--font);box-shadow:0 6px 18px rgba(22,65,148,.35);cursor:pointer}
+#jvbtn svg{width:18px;height:18px}#jvbtn:hover{background:#0f3278}
+#jvp{position:absolute;left:0;bottom:56px;width:min(420px,calc(100vw - 40px));max-height:min(620px,calc(100vh - 220px));display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(14,42,99,.28);overflow:hidden}
+#jvp[hidden]{display:none}
+.jhd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--azul);color:#fff}
+.jhd b{font:700 15px/18px var(--font)}.jhd span{display:flex;gap:6px}
+.jhd button{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:999px;padding:4px 10px;font:600 12px/14px var(--font);cursor:pointer}
+.jhd button[aria-pressed="true"]{background:#fff;color:var(--azul)}
+.jvr{display:flex;gap:6px;align-items:center;padding:8px 12px 0;font:600 12px/14px var(--font);color:#6b7a90}.jvr select{flex:1;min-width:0;border:1.5px solid var(--linha,#d5dcec);border-radius:999px;padding:5px 10px;font:500 12.5px/16px var(--font);background:#fff;color:#2b3a55}.jvr button{border:0;border-radius:999px;background:#eaf0fb;color:var(--azul);padding:5px 12px;font:700 12px/14px var(--font);cursor:pointer}
+.jin{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--linha,#e3e8f2)}
+.jin input{flex:1;min-width:0;border:1.5px solid var(--linha,#d5dcec);border-radius:999px;padding:9px 14px;font:500 14px/18px var(--font);outline:none}
+.jin input:focus{border-color:var(--azul)}
+.jin button{border:0;border-radius:999px;background:var(--azul);color:#fff;padding:0 14px;font:700 13px/16px var(--font);cursor:pointer}
+#jvmic{width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#eaf0fb;color:var(--azul)}
+#jvmic svg{width:18px;height:18px}#jvmic:disabled{opacity:.4;cursor:not-allowed}
+#jvmic.on{background:#d6247f;color:#fff;animation:jvp 1s infinite}
+@keyframes jvp{50%{box-shadow:0 0 0 6px rgba(214,36,127,.25)}}
+#jvans{padding:14px;overflow:auto;font:400 14px/20px var(--font);color:#2b3a55}
+.jt{font:700 19px/23px var(--font);color:var(--azul)}.js{color:#6b7a90;font-size:13px;margin:3px 0 8px}
+.jg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.jk{background:#f3f6fc;border-radius:12px;padding:9px 11px}.jk span{display:block;font-size:11.5px;color:#6b7a90;text-transform:uppercase;letter-spacing:.03em}
+.jk b{display:block;font:700 19px/23px var(--font);color:var(--azul);word-break:break-word}.jk small{display:block;font-size:11.5px;color:#6b7a90;margin-top:1px}
+.jh{margin:12px 0 6px;font:700 12px/14px var(--font);color:var(--azul);text-transform:uppercase;letter-spacing:.05em}
+.jrows{display:flex;flex-direction:column;gap:6px}.jr{display:grid;grid-template-columns:minmax(90px,1.2fr) 1.4fr auto;gap:8px;align-items:center;font-size:13px}
+.jr[data-q]{cursor:pointer}.jr[data-q]:hover .jn{text-decoration:underline}
+.jb{height:8px;background:#eaf0fb;border-radius:4px;overflow:hidden}.jb i{display:block;height:100%;border-radius:4px}.jv{font-weight:700;color:#2b3a55;font-size:12.5px;text-align:right}
+.jtags{display:flex;flex-wrap:wrap;gap:6px}.jtags span{background:#eaf0fb;color:var(--azul);border-radius:999px;padding:5px 11px;font:600 12.5px/16px var(--font)}
+.jtags span[data-q]{cursor:pointer}.jtags span[data-q]:hover{background:var(--azul);color:#fff}.jtags .all{background:var(--azul);color:#fff}
+.jf{margin:8px 0;font-size:15px;line-height:22px;color:#1e2b45}
+@media(max-width:720px){#jv{bottom:84px}#jvp{max-height:60vh}}
 #tip{position:fixed;z-index:60;max-width:250px;padding:9px 12px;border-radius:10px;background:#0e2a63;color:#fff;font:500 12.5px/17px var(--font);box-shadow:0 6px 20px rgba(14,42,99,.35);pointer-events:none;opacity:0;transition:opacity .12s}
 #tip.on{opacity:1}#tip b{display:block;margin-bottom:2px;font-weight:700}
 [data-tip]{cursor:help}.leg [data-tip]{text-decoration:underline dotted rgba(22,65,148,.45);text-underline-offset:3px}
@@ -377,6 +408,7 @@ i.dr{background:var(--azul)}i.dp{background:#9db7de}
 button.kpi{background:none;border:1.5px solid transparent;font:inherit;color:inherit;padding:6px 8px;margin:-6px -8px;border-radius:10px;transition:background .15s}button.kpi:hover{background:var(--suave)}.stack span[data-tst]:hover{filter:brightness(.92)}
 [data-bm]{cursor:pointer}.kpi[data-bm]{border:1.5px solid transparent;border-radius:10px;padding:6px 8px;margin:-6px -8px;transition:background .15s}.kpi[data-bm]:hover,.kpi[data-hl]:hover{background:var(--suave)}.kpi[data-bm][aria-pressed=true]{background:#eaf0fb;border-color:var(--azul)}.rows>div[data-bm][aria-pressed=true]{background:#eaf0fb;border-radius:8px}.kpi[data-hl]{border-radius:10px;padding:6px 8px;margin:-6px -8px}
 .edot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.why{margin-top:10px;border:1.5px solid var(--linha);border-radius:12px;padding:8px 12px;background:#fff}.why summary{cursor:pointer;font:700 13px/1.3 var(--font);color:var(--azul)}.why ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.why li{display:grid;gap:2px}.why li b{font:700 12.5px/1.3 var(--font)}.why li .pt{display:inline-block;text-decoration:none;font:600 11px/1.3 var(--font);color:#fff;background:var(--azul);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:1px}.why li span{font:500 12px/1.4 var(--font);color:#4a5a73}
 .rel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.relb{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;text-align:left;background:#fff;border:1.5px solid var(--linha);border-radius:12px;padding:10px;font:inherit;color:inherit;cursor:pointer;transition:background .15s,border-color .15s}.relb:hover:not(:disabled){background:var(--suave)}.relb.on{background:#eaf0fb;border-color:var(--azul)}.relb:disabled{opacity:.45;cursor:not-allowed}.relb i{width:10px;height:10px;border-radius:50%}.relb b{display:block;font:700 13px/1.2 var(--font)}.relb small{display:block;font:500 11px/1.25 var(--font);color:#6b7a90;margin-top:2px}.relb em{font:700 16px/1 var(--font);font-style:normal;color:var(--forte)}@media(max-width:520px){.rel{grid-template-columns:1fr}}
 #map .tb.ap{stroke:#5b5fd6;stroke-width:3.5}h4.sub{font:700 11px/1.3 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--azul);margin:16px 0 8px}.xg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xc{text-align:left;background:#fff;border:1.5px solid var(--linha);border-radius:12px;padding:10px;font:inherit;color:inherit;cursor:pointer}.xc:hover{background:var(--suave)}.xc.on{background:#eaf0fb;border-color:var(--azul)}.xc b{display:block;font:700 22px/1 var(--font);color:var(--forte)}.xc span{display:block;font:600 12px/1.25 var(--font);margin-top:4px}.xc small{display:block;font:500 11px/1.25 var(--font);color:#6b7a90;margin-top:2px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font:600 12px/1 var(--font);background:#fff;border:1.5px solid var(--linha);border-radius:999px;padding:7px 10px;cursor:pointer;color:inherit}.chip em{font-style:normal;color:#6b7a90;margin-left:4px}.chip.on{background:#eaf0fb;border-color:var(--azul)}button.kpi.apk{text-align:left;cursor:pointer}button.kpi.apk.on{background:#eaf0fb;border-color:var(--azul)}.seg.sm button{padding:6px 10px;font-size:12px}
 </style>
@@ -1649,6 +1681,7 @@ $("#panel").addEventListener("click",function(e){
   if(d.psit){S.pf.sit=d.psit;if(S.pf.rel!=="all"&&(d.psit==="all"||(d.psit==="opp")!==(S.pf.rel==="lead")))S.pf.rel="all";refresh();return}
   if(d.prel){S.pf.rel=d.prel;if(d.prel!=="all")S.pf.sit=d.prel==="lead"?"opp":"atd";refresh();return}
   if(d.pdest){S.pf.dest=d.pdest;refresh();return}
+  if(d.pqual){S.pf.qual=d.pqual;refresh();return}
   if(d.gopros!==undefined){S.pf.dest="top";S.pf.sit="all";goTab("pros");return}
   if(d.top!==undefined){selTop(+d.top);return}
   if(d.ent){S.ent=d.ent;refresh();return}
@@ -2070,7 +2103,7 @@ function topInit(){if(S.topInit)return;S.topInit=1;S.ent="ambos";S.year="all"}
 /* ---------- v3: valor/produtos, 100+ e prospecção ---------- */
 var AP=null,APIDX="";var TOP=[],TOPR={},TOPCL=null,topC={},PR=null,PRS="idle",DL={save:function(o){return new Promise(function(res){var u=URL.createObjectURL(o.data),l=document.createElement("a");l.href=u;l.download=o.filename;document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove();res()},500)})}};
 S.tst="all";S.prod="";S.topSel=-1;S.allTop=false;S.allProd=false;S.allCli=false;S.rel="";S.apr="all";S.amod="";S.acur="";S.aun="";S.ast="";S.tsort="ct";S.expState="";
-S.pf={prio:"all",porte:"all",sit:"opp",dest:"all",rel:"all"};var PRREL={};
+S.pf={prio:"all",porte:"all",sit:"opp",dest:"all",rel:"all",qual:"all"};var PRREL={};
 var STOPW={de:1,da:1,do:1,das:1,dos:1,e:1,em:1,para:1,a:1,o:1};
 function tcase(n){var w=n.toLowerCase().split(/(\s+|\/|-)/);return w.map(function(x,i){return (i>0&&STOPW[x])?x:(x.length>1&&/^[a-zà-ú]/.test(x)?x.charAt(0).toUpperCase()+x.slice(1):x)}).join("")}
 function pname(x){x=String(x);return x===x.toUpperCase()?x.charAt(0)+x.slice(1).toLowerCase():x}
@@ -2344,12 +2377,41 @@ function loadPros(){
   if(PRS!=="idle")return;PRS="loading";
   FJ("prospect").then(function(r){return r.json()}).then(function(j){PR=j;PRS="ready";refresh()}).catch(function(){PRS="error";renderPanel()});
 }
+var PRHIST={},QN={alta:"Alta",media:"Média",baixa:"Baixa"};
+function histOf(rkey,RM){
+  if(PRHIST[rkey])return PRHIST[rkey];
+  var H={m:{},r:{},p:{},pt:{},seen:{}};
+  AT.cl.forEach(function(cl){var c=cl[4];if(RM[c]===undefined||H.seen[c])return;H.seen[c]=1;
+    var mu=byCode[cl[0]];if(!mu||cl[1]<0)return;var st=cl[1];
+    H.m[cl[0]+"|"+st]=(H.m[cl[0]+"|"+st]||0)+1;H.r[mu.r+"|"+st]=(H.r[mu.r+"|"+st]||0)+1;
+    if(cl[2]>=0){H.p[st+"|"+cl[2]]=(H.p[st+"|"+cl[2]]||0)+1;H.pt[st]=(H.pt[st]||0)+1}});
+  return PRHIST[rkey]=H}
+function qualOf(H,pr,m,st,pt,hasTop,rz,ulv){
+  var sc=0,why=[],nm=H.m[m+"|"+st]||0,nr=H.r[byCode[m].r+"|"+st]||0,pp=H.pt[st]?(H.p[st+"|"+pt]||0)/H.pt[st]:0;
+  var cp={direto:4,rede:2,validar:1,lacuna:0}[pr];if(pr==="direto"&&ulv==="P")cp=3;sc+=cp;
+  why.push({direto:(ulv==="R"?"unidade é Referência no setor":(ulv==="P"?"unidade tem padrão no setor":"competência direta no território")),rede:"competência em rede (unidade de referência)",validar:"matriz local a validar",lacuna:"sem competência mapeada"}[pr]);
+  var a=nm===0?0:(nm===1?1:(nm<5?2:3));sc+=a;
+  if(nm)why.push(nm+(nm===1?" cliente atendido":" clientes atendidos")+" no mesmo setor no município");
+  var b=nr===0?0:(nr<5?1:2);sc+=b;
+  if(nr&&nr!==nm)why.push(nr+(nr===1?" cliente":" clientes")+" do setor na região");
+  if(!nr)why.push("sem histórico do setor na região");
+  if(pp>=.25){sc+=1;why.push("porte aderente ao perfil atendido ("+Math.round(pp*100)+"% do setor)")}
+  if(rz){sc+=1;why.push("filial de empresa já cliente")}
+  if(hasTop){sc+=1;why.push("empresa do 100+")}
+  var lv=sc>=QCUT[0]?"alta":(sc>=QCUT[1]?"media":"baixa");
+  return {sc:Math.min(sc,10),lv:lv,nm:nm,nr:nr,why:why.join("; ")}}
+var QCUT=[9,5];
+function cpUnit(){if(!S.unit||!UNITS[S.unit]||!CP)return "";var l=norm(UNITS[S.unit].label),r="";CP.units.forEach(function(u){if(!r&&l.indexOf(norm(u).split(" (")[0])>-1)r=u});return r}
+function clsU(r,st){var u=cpUnit();if(!u)return {pr:clsOf(r,st),lv:""};
+  var l=lvlOf(st,u);if(l==="R"||l==="P")return {pr:"direto",lv:l};
+  return {pr:refUnits(st).length?"rede":(CP.level[st]?"lacuna":"lacuna"),lv:""}}
 function prosCalc(){
   var set={};current().forEach(function(m){set[m.c]=1});
   var key=[S.ent,S.year,S.area,"b2b",S.prod===""?"all":S.prod].join("_");ensureCombo(key);var G=combos[key],pf=S.pf;
-  var res=[],byP={direto:0,rede:0,lacuna:0,validar:0},byM={},byS={},byPt=[0,0,0],fl={top:0,rz:0},n=PR.c.length,byR={lead:0,novo:0,rec:0,ex:0};
+  var res=[],byP={direto:0,rede:0,lacuna:0,validar:0},byM={},byS={},byPt=[0,0,0],fl={top:0,rz:0},n=PR.c.length,byR={lead:0,novo:0,rec:0,ex:0},byQ={alta:0,media:0,baixa:0};
   var rkey=[S.ent,S.area,S.prod===""?"all":S.prod].join("_"),RM=PRREL[rkey];
   if(!RM){RM={};var rf=relFl(S.ent,S.area,S.prod===""?"all":S.prod,"b2b");AT.cl.forEach(function(cl,ci){if(rf[ci])RM[cl[4]]=(RM[cl[4]]||0)|rf[ci]});PRREL[rkey]=RM}
+  var HQ=histOf(rkey,RM);
   for(var i=0;i<n;i++){
     var m=PR.m[i];if(!set[m])continue;
     var st=PR.st[i];if(S.setor&&st!==S.setor)continue;
@@ -2359,12 +2421,14 @@ function prosCalc(){
     if(pf.rel!=="all"){if(cls!==pf.rel)continue}else{if(pf.sit==="opp"&&sv)continue;if(pf.sit==="atd"&&!sv)continue}
     var raiz=c.slice(0,8),ti=TOPR[raiz],rzv=G.rz[raiz]!==undefined&&!sv;
     if(pf.dest==="top"&&ti===undefined)continue;if(pf.dest==="rz"&&!rzv)continue;
-    var pr=clsOf(byCode[m].r,st);byP[pr]++;
+    var cu=clsU(byCode[m].r,st),pr=cu.pr;byP[pr]++;
     if(pf.prio!=="all"&&pr!==pf.prio)continue;
-    res.push({i:i,pr:pr,ti:ti,rz:rzv,sv:sv,rl:cls});
+    var q=qualOf(HQ,pr,m,st,pt,ti!==undefined,G.rz[raiz]!==undefined,cu.lv);byQ[q.lv]++;
+    if(pf.qual!=="all"&&q.lv!==pf.qual)continue;
+    res.push({i:i,pr:pr,ti:ti,rz:rzv,sv:sv,rl:cls,q:q});
     byM[m]=(byM[m]||0)+1;byS[st]=(byS[st]||0)+1;byPt[pt]++;if(ti!==undefined)fl.top++;if(rzv)fl.rz++;
   }
-  return {res:res,byP:byP,byM:byM,byS:byS,byPt:byPt,byR:byR,fl:fl,G:G,key:key};
+  return {res:res,byP:byP,byM:byM,byS:byS,byPt:byPt,byR:byR,byQ:byQ,fl:fl,G:G,key:key};
 }
 var PNAME={all:"Todas",direto:"Competência no território",rede:"Atendimento em rede",lacuna:"Lacuna de competência",validar:"A validar"};
 function pseg(attr,val,opts){return '<div class="seg wrap" role="group">'+opts.map(function(o){return '<button type="button" data-'+attr+'="'+o[0]+'" aria-pressed="'+(String(val)===String(o[0]))+'">'+o[1]+'</button>'}).join("")+'</div>'}
@@ -2378,6 +2442,13 @@ function renderPros(){
   h+='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Régua de relacionamento</h3>'+(pf.rel!=="all"?'<button type="button" class="link" data-prel="all">Limpar</button>':'')+'</div><p class="hint" style="margin:6px 0 0">Indústrias da seleção pelo histórico de atendimento. Leads entram nas oportunidades; novos, recorrentes e ex-clientes, nas já atendidas. Clique para filtrar a lista'+(pf.rel!=="all"?'; a situação de atendimento acompanha o status (leads são oportunidades; os demais, já atendidas)':'')+'.</p><div class="rel">';
   RD.forEach(function(o){h+='<button type="button" class="relb'+(pf.rel===o[0]?' on':'')+'" data-prel="'+o[0]+'" aria-pressed="'+(pf.rel===o[0])+'"><i style="background:'+o[3]+'"></i><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span><em>'+fmt(C.byR[o[0]])+'</em></button>'});
   h+='</div></div>';
+  var QD=[["alta","Alta","Competência + histórico forte no setor e no território","#16a34a"],["media","Média","Parte dos sinais: competência ou histórico","#f59e0b"],["baixa","Baixa","Pouca competência e sem histórico do setor","#8a94a6"]];
+  h+='<div class="blk"><div class="thead"><h3 class="sec" style="margin:0">Qualificação pelo histórico</h3>'+(pf.qual!=="all"?'<button type="button" class="link" data-pqual="all">Limpar</button>':'')+'</div><p class="hint" style="margin:6px 0 0">Cada indústria recebe uma nota de 0 a 10 que cruza a matriz de competências das unidades com o histórico de atendimentos: clientes do mesmo setor atendidos no município e na região, aderência de porte, filial de cliente e 100+. Respeita os filtros acima.'+(cpUnit()?' <b>Competência avaliada para a unidade '+esc(UNITS[S.unit].label)+'.</b>':'')+'</p><div class="rel" style="grid-template-columns:1fr">';
+  QD.forEach(function(o){h+='<button type="button" class="relb'+(pf.qual===o[0]?' on':'')+'" data-pqual="'+o[0]+'" aria-pressed="'+(pf.qual===o[0])+'"><i style="background:'+o[3]+'"></i><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span><em>'+fmt(C.byQ[o[0]])+'</em></button>'});
+  h+='</div>';
+  var QW=[["Competência da unidade","até 4","Se a unidade já sabe fazer o que a indústria precisa, a venda é mais rápida e a entrega mais segura. Direta 4 · em rede 2 · a validar 1 · lacuna 0. Com unidade escolhida: Referência 4, Padrão 3."],["Clientes do setor no município","até 3","Quem já atendeu vizinhos do mesmo segmento conhece o problema e tem referência local para citar. 1 cliente = 1 · 2 a 4 = 2 · 5 ou mais = 3."],["Clientes do setor na região","até 2","Mostra que há demanda e relacionamento no território, mesmo fora do município. 1 a 4 = 1 · 5 ou mais = 2."],["Porte aderente","1","Se ao menos 25% dos clientes do setor têm o mesmo porte, nosso portfólio já funciona para empresas desse tamanho."],["Filial de cliente","1","Outra unidade do mesmo grupo (CNPJ raiz) já compra de nós: a porta está aberta e há confiança."],["100+","1","Grandes contribuintes têm maior potencial de receita e merecem abordagem prioritária."]];
+  h+='<details class="why"><summary>Por que esses critérios?</summary><ul>'+QW.map(function(o){return '<li><b>'+o[0]+'<u class="pt">'+o[1]+(o[1]==="1"?" ponto":" pontos")+'</u></b><span>'+o[2]+'</span></li>'}).join("")+'</ul><p class="hint" style="margin:8px 0 0"><b>Faixas:</b> Alta 9 a 10 · Média 5 a 8 · Baixa 0 a 4. Dividem a lista em três grupos de tamanho parecido, para começar a abordagem pelos mais aderentes. A nota é uma priorização, não uma previsão de venda.</p></details>';
+  h+='</div>';
   h+='<div class="blk"><h3 class="sec">Refine a lista</h3>';
   h+='<span class="cl">Prioridade (competência das unidades)</span>'+pseg("pprio",pf.prio,[["all","Todas"],["direto","Direto · "+fmt(C.byP.direto)],["rede","Em rede · "+fmt(C.byP.rede)],["lacuna","Lacuna · "+fmt(C.byP.lacuna)],["validar","A validar · "+fmt(C.byP.validar)]]);
   h+='<span class="cl">Porte</span>'+pseg("pporte",pf.porte,[["all","Todos"],["0","Micro"],["1","Pequeno"],["2","Médio/Grande"]]);
@@ -2447,7 +2518,7 @@ function zipFiles(files){
   return new Blob(out.concat(cen,[e.buffer]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 }
 var XNS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
-var EXCOLS=[["Prioridade",22],["Município",22],["Região de abrangência",24],["Unidades da região",30],["Unidades com competência",34],["Setor (matriz de competências)",28],["CNPJ",20],["Razão social",42],["Nome fantasia",28],["Matriz/Filial",12],["CNAE principal",12],["Descrição CNAE",46],["Porte",14],["Início da atividade",14],["Capital social (R$)",16],["Telefone",16],["E-mail",30],["Endereço",42],["Bairro",22],["CEP",11],["Situação",16],["Valor vendido no filtro (R$)",18],["Raiz com venda no filtro (R$)",18],["100+ (posição)",12],["Relacionamento",16]];
+var EXCOLS=[["Prioridade",22],["Município",22],["Região de abrangência",24],["Unidades da região",30],["Unidades com competência",34],["Setor (matriz de competências)",28],["CNPJ",20],["Razão social",42],["Nome fantasia",28],["Matriz/Filial",12],["CNAE principal",12],["Descrição CNAE",46],["Porte",14],["Início da atividade",14],["Capital social (R$)",16],["Telefone",16],["E-mail",30],["Endereço",42],["Bairro",22],["CEP",11],["Situação",16],["Valor vendido no filtro (R$)",18],["Raiz com venda no filtro (R$)",18],["100+ (posição)",12],["Relacionamento",16],["Qualificação",14],["Nota (0-10)",11],["Clientes do setor no município",16],["Clientes do setor na região",16],["Por que essa nota",70]];
 var PORTEN=["Micro","Pequeno","Médio/Grande"];
 function fmtCnpj(c){return c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,"$1.$2.$3/$4-$5")}
 function filtersSummary(C){
@@ -2460,17 +2531,18 @@ function filtersSummary(C){
   rows.push(["Setor",S.setor?setorName(S.setor):"Todos"]);
   rows.push(["Prioridade",PNAME[S.pf.prio]]);rows.push(["Porte",S.pf.porte==="all"?"Todos":PORTEN[+S.pf.porte]]);
   rows.push(["Situação de atendimento",{opp:"Oportunidades (não atendidas)",atd:"Já atendidas",all:"Todas"}[S.pf.sit]]);
-  rows.push(["Relacionamento",{all:"Todos",lead:"Leads",novo:"Novos",rec:"Recorrentes",ex:"Ex-clientes"}[S.pf.rel]]);rows.push(["Destaque",{all:"Todas",top:"Empresas 100+",rz:"Filiais de clientes (raiz com venda)"}[S.pf.dest]]);
+  rows.push(["Relacionamento",{all:"Todos",lead:"Leads",novo:"Novos",rec:"Recorrentes",ex:"Ex-clientes"}[S.pf.rel]]);rows.push(["Qualificação",S.pf.qual==="all"?"Todas":QN[S.pf.qual]]);rows.push(["Destaque",{all:"Todas",top:"Empresas 100+",rz:"Filiais de clientes (raiz com venda)"}[S.pf.dest]]);
   rows.push(["Indústrias na lista",String(C.res.length)]);
-  ["direto","rede","lacuna","validar"].forEach(function(k){rows.push(["  "+CLS[k].n,String(C.res.filter(function(r){return r.pr===k}).length)])});
+  ["direto","rede","lacuna","validar"].forEach(function(k){rows.push(["  "+CLS[k].n,String(C.res.filter(function(r){return r.pr===k}).length)])});["alta","media","baixa"].forEach(function(k){rows.push(["  Qualificação "+QN[k],String(C.res.filter(function(r){return r.q.lv===k}).length)])});
   rows.push(["Gerado em",new Date().toLocaleString("pt-BR")]);
   rows.push(["Fonte","Base de indústrias de Goiás (cadastro); vendas SESI/SENAI cruzadas por CNPJ; planilha 100+ por CNPJ raiz; matriz de competências SENAI; abrangência SENAI Goiás."]);
-  rows.push(["Observação","Prioridade: competência no território = unidade da região com competência (matriz); em rede = unidade de referência atende; lacuna = sem unidade com competência; a validar = região sem matriz mapeada. Matriz validada apenas para as unidades da Região Metropolitana e Aparecida/Charuri."]);
+  rows.push(["Como a nota é calculada","Por quê: competência indica capacidade de entregar; clientes do mesmo setor no município e na região indicam demanda e referência local; porte aderente, filial de cliente e 100+ indicam facilidade de entrada e potencial. Pontos: Competência da matriz (direta 4, em rede 2, a validar 1, lacuna 0) + clientes atendidos do mesmo setor no município (1 a 3) + no setor na região (1 a 2) + porte aderente (1) + filial de cliente (1) + 100+ (1); máximo 10. Alta ≥ 9; Média 5 a 8; Baixa ≤ 4. O histórico considera os atendimentos B2B dentro dos filtros de entidade, área e produto."]);rows.push(["Observação","Prioridade: competência no território = unidade da região com competência (matriz); em rede = unidade de referência atende; lacuna = sem unidade com competência; a validar = região sem matriz mapeada. Matriz validada apenas para as unidades da Região Metropolitana e Aparecida/Charuri."]);
   return rows;
 }
 async function buildXlsxBlob(){
   var C=prosCalc(),Rk={direto:0,rede:1,lacuna:2,validar:3},regU={},res=C.res.slice();
   res.sort(function(a,b){
+    if(a.q.sc!==b.q.sc)return b.q.sc-a.q.sc;
     if(Rk[a.pr]!==Rk[b.pr])return Rk[a.pr]-Rk[b.pr];
     var ta=a.ti!==undefined?0:1,tb=b.ti!==undefined?0:1;if(ta!==tb)return ta-tb;
     var pa=PR.pt[a.i],pb=PR.pt[b.i];if(pa!==pb)return pb-pa;
@@ -2479,7 +2551,7 @@ async function buildXlsxBlob(){
   });
   function unitsOf(r){return regU[r]||(regU[r]=Object.keys(UNITS).filter(function(u){return UNITS[u].regions.indexOf(r)>-1}).map(function(u){return UNITS[u].label}).join(", "))}
   function compUnits(pr,r,st){
-    if(pr==="direto")return (CP.regUnits[r]||[]).filter(function(u){return lvlOf(st,u)}).map(function(u){return (UNAME[u]||u)+" ("+(lvlOf(st,u)==="R"?"Referência":"Padrão")+")"}).join(", ");
+    if(pr==="direto")return (CP.regUnits[r]||[]).filter(function(u){return lvlOf(st,u)&&(!cpUnit()||u===cpUnit())}).map(function(u){return (UNAME[u]||u)+" ("+(lvlOf(st,u)==="R"?"Referência":"Padrão")+")"}).join(", ");
     if(pr==="rede")return refUnits(st).map(function(u){return (UNAME[u]||u)+" (Referência)"}).join(", ");
     return pr==="validar"?"Matriz local a validar":"Sem unidade com competência mapeada";
   }
@@ -2488,7 +2560,7 @@ async function buildXlsxBlob(){
   var buf=[],G=C.G;
   for(var k=0;k<res.length;k++){
     var o=res[k],i=o.i,m=byCode[PR.m[i]],st=PR.st[i],c=PR.c[i],raiz=c.slice(0,8);
-    var vals=[CLS[o.pr].n,m.n,m.r,unitsOf(m.r),compUnits(o.pr,m.r,st),setorName(st),fmtCnpj(c),PR.rs[i],PR.nf[i],PR.mf[i]?"Filial":"Matriz",PR.cn[i],PR.dsc[PR.ds[i]],PORTEN[PR.pt[i]],PR.ini[i],PR.cap[i],PR.tel[i],PR.em[i],PR.lg[i],PR.br[i],PR.cep[i],o.sv?"Atendida":"Oportunidade",G.sv[c]||0,G.rz[raiz]||0,o.ti!==undefined?TOP[o.ti].p:"",{lead:"Lead",novo:"Novo",rec:"Recorrente",ex:"Ex-cliente"}[o.rl]];
+    var vals=[CLS[o.pr].n,m.n,m.r,unitsOf(m.r),compUnits(o.pr,m.r,st),setorName(st),fmtCnpj(c),PR.rs[i],PR.nf[i],PR.mf[i]?"Filial":"Matriz",PR.cn[i],PR.dsc[PR.ds[i]],PORTEN[PR.pt[i]],PR.ini[i],PR.cap[i],PR.tel[i],PR.em[i],PR.lg[i],PR.br[i],PR.cep[i],o.sv?"Atendida":"Oportunidade",G.sv[c]||0,G.rz[raiz]||0,o.ti!==undefined?TOP[o.ti].p:"",{lead:"Lead",novo:"Novo",rec:"Recorrente",ex:"Ex-cliente"}[o.rl],QN[o.q.lv],o.q.sc,o.q.nm,o.q.nr,o.q.why];
     var r=k+2,row='<row r="'+r+'">';
     for(var j=0;j<vals.length;j++){var v=vals[j];row+=xcell(j,r,v,(j===14||j===21||j===22)?3:(j===23&&typeof v==="number"?4:0))}
     buf.push(row+"</row>");
@@ -2522,7 +2594,7 @@ function doExport(){
     }).then(function(){S.expState="ok"},function(e){S.expState=(e&&e.code==="declined")?"declined":"err"}).then(function(){renderPanel()});
   },40);
 }
-if(location.hash==="#teste")window.__exp=buildXlsxBlob;
+if(location.hash==="#teste")window.__exp=buildXlsxBlob;if(location.hash==="#teste")window.__qs=function(){return prosCalc().res.map(function(r){return r.q.sc})};
 function goTab(t){
   if(t!==S.tab){S.bm="";if(t!=="ind"&&t!=="comp")S.rel=""}
   S.tab=t;tabChanged=true;
@@ -2548,6 +2620,259 @@ function setupUnits(){
     UNITS[r]={label:digital?"Unidigital e unidades móveis":(r==="Aparecida / Charuri"?"Aparecida e Charuri":(r==="Roberto Mange"?"Roberto Mange":r)),regions:[r],seat:SEATS[r]||"",shared:(r==="Goianésia"||r==="Niquelândia"),group:digital?"Atendimento digital e móvel":"Unidades regionais"};
   });
 }
+/* ---------- assistente de voz ---------- */
+(function(){
+var JV={open:false,speak:true,rec:null,listening:false};
+var EX=["Qual o potencial da região de Catalão?","Quantos atendimentos tem Itumbiara?","Quais municípios fazem parte de Minaçu?","Quem tem competência em Metalmecânica?","Maiores regiões por PIB","Maiores contribuintes da região metropolitana","Quantos leads tem Jataí?","Competências da unidade Fatesg"];
+var REGAL={"Região Metropolitana":["regiao metropolitana","metropolitana"],"Unidigital / Unidades Móveis":["unidigital","unidades moveis"],"Aparecida / Charuri":["aparecida","charuri"]};
+var UNAL={"Ítalo Bologna":["italo bologna","italo"],"Paulo Vargas":["paulo vargas","canaa"],"Jardim Colorado":["jardim colorado","colorado"],"Dr. Celso Charuri":["charuri","celso charuri"],"Aparecida (Garavelo)":["garavelo"],"Fatesg":["fatesg"]};
+function has(n,a){return new RegExp("(^|[^a-z0-9])"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)").test(n)}
+function ready(){return !!(CP&&AT&&munis.length&&IND)}
+function regNames(){var o={};munis.forEach(function(m){o[m.r]=1});return Object.keys(o)}
+function sayMoney(v){var x=money(v);return x.v.replace("R$ ","")+(x.u==="bi"?" bilhões":x.u==="mi"?" milhões":" mil")+" de reais"}
+function entities(n){
+  var E={reg:null,mun:null,setor:0,unit:"",ent:""};
+  var best=0;
+  regNames().forEach(function(r){var al=REGAL[r]||[norm(r)];al.forEach(function(a){if(has(n,a)&&a.length>best){best=a.length;E.reg=r}})});
+  var mb=0;
+  munis.forEach(function(m){var a=norm(m.n);if(a.length>mb&&has(n,a)){if(E.reg&&norm(E.reg)===a&&!/(municipio|cidade) de/.test(n))return;mb=a.length;E.mun=m}});
+  if(E.mun&&E.reg&&!/(municipio|cidade) de/.test(n)&&(REGAL[E.reg]||[norm(E.reg)]).some(function(a){return a.length>=mb}))E.mun=null;
+  var sb=0;
+  CP.setores.forEach(function(s){if(!s.id)return;var full=norm(s.nome);if(has(n,full)&&full.length+10>sb){sb=full.length+10;E.setor=s.id}
+    full.split(/[^a-z]+/).forEach(function(w){if(w.length>=6&&w.length>sb&&has(n,w)){sb=w.length;E.setor=s.id}})});
+  CP.units.forEach(function(u){(UNAL[u]||[norm(u)]).forEach(function(a){if(has(n,a)){E.unit=u}})});
+  if(has(n,"sesi")&&!has(n,"senai"))E.ent="sesi";else if(has(n,"senai")&&!has(n,"sesi"))E.ent="senai";else if(/ambos|os dois|sesi e senai|senai e sesi/.test(n))E.ent="ambos";
+  return E;
+}
+function reset(E){
+  S.regions=new Set();S.picks=[];S.unit="";S.setor=E.setor||0;S.uex="";S.year="all";S.area="all";S.grp="b2b";S.prod="";S.rel="";S.bm="";
+  S.pf={prio:"all",porte:"all",sit:"opp",dest:"all",rel:"all",qual:"all"};
+  S.ent=E.ent||"senai";
+  if(E.mun)S.picks=[E.mun.c];else if(E.reg)S.regions.add(E.reg);
+  qi.value="";
+}
+function nav(view,tab){
+  if(S.view!==view)setView(view);
+  S.tab=tab;tabChanged=true;update(true);
+}
+function K(l,v,s){return '<div class="jk"><span>'+l+'</span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'}
+function ROWS(items,color){
+  var mx=items.reduce(function(a,o){return Math.max(a,o.n)},0)||1;
+  return '<div class="jrows">'+items.map(function(o){return '<div class="jr"'+(o.q?' data-q="'+esc(o.q)+'"':'')+'><span class="jn">'+esc(o.l)+'</span><span class="jb"><i style="width:'+(o.n/mx*100)+'%;background:'+(o.c||color||"#5a86c9")+'"></i></span><span class="jv">'+o.t+'</span></div>'}).join("")+'</div>';
+}
+function scope(E){return E.mun?E.mun.n:(E.reg?(/^Regi/.test(E.reg)?E.reg:"Região de "+E.reg):"Estado de Goiás")}
+function entLabel(){return ENTN[S.ent]}
+var ANS=null;
+function show(title,sub,body,say){
+  ANS={title:title,sub:sub,body:body,say:say};
+  $("#jvans").innerHTML='<div class="jt">'+esc(title)+'</div>'+(sub?'<div class="js">'+esc(sub)+'</div>':'')+body;
+  $("#jvans").scrollTop=0;
+  if(JV.speak)speak(say);
+}
+var FEM=/(maria|francisca|luciana|fernanda|heloisa|helo[ií]sa|vit[oó]ria|camila|thalita|giovanna|raquel|isabela|yara|brenda|manuela|leticia|let[ií]cia|google portugu[eê]s|feminin|female)/i,MAS=/(daniel|felipe|antonio|ant[oô]nio|ricardo|jorge|jo[aã]o|paulo|male\b|masculin)/i;
+function ptVoices(){var vs=[];try{vs=speechSynthesis.getVoices().filter(function(v){return /^pt/i.test(v.lang)})}catch(e){}
+  var sc=function(v){var n=v.name,x=0;if(/natural|neural|online/i.test(n))x+=10;if(FEM.test(n)&&!MAS.test(n))x+=5;if(/pt[-_]BR/i.test(v.lang))x+=3;if(MAS.test(n))x-=6;return x};
+  return vs.sort(function(a,b){return sc(b)-sc(a)})}
+function pickVoice(){
+  var vs=ptVoices();if(!vs.length)return null;var sv="";try{sv=localStorage.getItem("jvvoice")||""}catch(e){}
+  return vs.filter(function(v){return v.name===sv})[0]||vs[0];
+}
+function fillVoices(){
+  var sel=document.getElementById("jvvoice");if(!sel)return;var vs=ptVoices(),cur=pickVoice();
+  sel.innerHTML=vs.length?vs.map(function(v){return '<option value="'+esc(v.name)+'"'+(cur&&cur.name===v.name?' selected':'')+'>'+esc(v.name.replace(/^Microsoft /,"").replace(/ - Portuguese.*$/,"")+(/natural/i.test(v.name)?" ★":""))+'</option>'}).join(""):'<option>Voz padrão do navegador</option>';
+}
+function speak(t){
+  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=1.02;u.pitch=1.12;
+    var v=pickVoice();if(v)u.voice=v;
+    speechSynthesis.speak(u)}catch(e){}
+}
+try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices();fillVoices()}}}catch(e){}
+var FAQ=[{"g": "Prospecção", "q": "Como funciona a qualificação das oportunidades?", "a": "Cada indústria ganha uma nota de 0 a 10. Ela cruza o que a unidade sabe fazer com o que já vendemos ali. Somam pontos: competência da unidade (até 4), clientes do mesmo setor no município (até 3) e na região (até 2), porte aderente, filial de cliente e 100+ (1 cada). Alta é 9 ou mais, Média de 5 a 8, Baixa até 4. Escolha uma unidade e a nota passa a medir a competência dela."},{"g": "Visão geral", "q": "O que é o Mapa de abrangência SENAI Goiás?", "k": "mapa painel abrangencia sobre o que e objetivo serve", "a": "Um mapa. Uma pergunta: onde estamos, quem atendemos e o que ainda podemos conquistar?\nSão 246 municípios, 16 regiões e uma resposta em segundos. Clique, filtre, decida."}, {"g": "Visão geral", "q": "Como eu uso o painel?", "k": "usar usa funciona navegar comecar como", "a": "Três passos.\nEscolha uma região, ou clique em um município.\nTroque a aba: Perfil, Indústrias, Competências, 100+ ou Prospecção.\nO mapa e os números mudam juntos. Simples assim."}, {"g": "Visão geral", "q": "O que significam os botões Abrangência, Oportunidades e 100+?", "k": "botoes visao abrangencia oportunidades 100+ modos mapa", "a": "São três formas de olhar o mesmo mapa.\nAbrangência mostra quem atende cada região.\nOportunidades mostra onde há indústrias esperando por nós.\n100+ mostra as maiores contribuintes do sistema."}, {"g": "Visão geral", "q": "O que são as regiões de abrangência?", "k": "regioes abrangencia significam divisao territorio", "a": "É o território que cada unidade cuida. Foram 16 regiões desenhadas: 15 com sede e uma base especial, a Unidigital com as Unidades Móveis.\nCada município pertence a uma região. Nenhum fica sem dono."}, {"g": "Visão geral", "q": "O que é a Unidigital / Unidades Móveis?", "k": "unidigital unidades moveis base digital movel", "a": "É a base que cuida dos municípios longe das unidades da capital, fora do raio de 100 km.\nA Unidigital, junto com as Unidades Móveis, prospecta e nutre esses clientes. E leva cada demanda para a unidade que tem a competência certa."}, {"g": "Visão geral", "q": "O que é o raio de 100 km?", "k": "raio 100 km premissa quilometros distancia", "a": "Uma régua de proximidade. A partir das unidades da capital, 100 km definem o que fica perto.\nRegiões já consolidadas, como Aparecida de Goiânia e Senador Canedo, foram mantidas mesmo com municípios na borda do raio. O que ficou longe vai para a Unidigital."}, {"g": "Visão geral", "q": "Quais são as cores do mapa? Posso mudar?", "k": "cores cor paleta suaves contraste legenda mudar", "a": "Cada região tem a sua cor.\nNo botão Cores, escolha Suaves para tons claros ou Contraste para separar bem uma região da vizinha."}, {"g": "Visão geral", "q": "Como filtro por município, unidade ou região?", "k": "filtro filtrar cidade municipio unidade regiao buscar selecionar", "a": "À esquerda. Digite uma cidade, escolha uma unidade ou clique numa região.\nVocê pode juntar várias regiões ou vários municípios. Clique de novo para tirar."}, {"g": "Visão geral", "q": "De onde vêm os dados?", "k": "dados fonte origem base ibge vendas cnpj", "a": "De fontes sólidas.\nIBGE: Censo 2022, estimativas 2026, PIB 2023 e empresas 2024.\nBase de 58.334 indústrias de Goiás.\nVendas SESI e SENAI de 2025 e 2026, cruzadas por CNPJ.\nMatriz de competências das unidades."}, {"g": "Perfil", "q": "O que mostra a aba Perfil?", "k": "perfil aba ibge populacao pib economia", "a": "A cara da região. Quantas pessoas vivem ali, quanto a economia produz e como ela se divide entre serviços, indústria, administração pública e agropecuária."}, {"g": "Perfil", "q": "O que é PIB per capita?", "k": "pib per capita renda significa", "a": "É o PIB dividido pelo número de habitantes. Mostra o quanto a economia produz por pessoa.\nÚtil para comparar regiões grandes e pequenas na mesma régua."}, {"g": "Perfil", "q": "Qual a diferença entre população do Censo 2022 e estimativa 2026?", "k": "populacao censo estimativa 2022 2026 diferenca", "a": "O Censo 2022 é a contagem oficial. A estimativa 2026 é a projeção do IBGE para hoje.\nUse o Censo para precisão. Use a estimativa para o presente."}, {"g": "Perfil", "q": "O que é o valor adicionado?", "k": "valor adicionado composicao servicos industria agropecuaria administracao", "a": "É a riqueza que cada setor cria. O painel mostra a fatia de Serviços, Indústria, Administração pública e Agropecuária.\nTem região em que a indústria pesa muito. Em outra, é o campo. Isso muda a estratégia."}, {"g": "Indústrias", "q": "O que mostra a aba Indústrias?", "k": "industrias aba cadastradas atendidas penetracao", "a": "O tamanho do mercado e o quanto já conquistamos dele.\nIndústrias cadastradas, quantas são clientes, quanto vendemos e onde ainda há espaço."}, {"g": "Indústrias", "q": "O que é penetração?", "k": "penetracao significa calcula percentual atendidas", "a": "É a fatia do mercado que já é cliente. Indústrias atendidas divididas por indústrias cadastradas.\nPenetração baixa significa espaço para crescer."}, {"g": "Indústrias", "q": "Qual a diferença entre cadastradas e atendidas?", "k": "cadastradas atendidas diferenca industrias", "a": "Cadastradas são as indústrias que existem na região, segundo o cadastro de empresas.\nAtendidas são as que já compraram do SENAI ou do SESI. A diferença entre as duas é a nossa oportunidade."}, {"g": "Indústrias", "q": "O que é a área de atendimento?", "k": "area atendimento educacao profissional sti ssi basica produtos", "a": "É o tipo de serviço vendido: Educação Profissional, STI, SSI ou Educação Básica.\nEscolha uma e o painel mostra só aquela história."}, {"g": "Indústrias", "q": "Posso ver SENAI, SESI ou os dois?", "k": "senai sesi ambos entidade atendimento por", "a": "Pode. No topo do painel, em Atendimento por, escolha SENAI, SESI ou Ambos. Todos os números e o mapa obedecem."}, {"g": "Indústrias", "q": "O que significa período 2025, 2026 ou 2025–26?", "k": "periodo ano 2025 2026 filtro", "a": "O ano das vendas e atendimentos. 2025–26 soma os dois. Escolha um ano e veja só ele."}, {"g": "Indústrias", "q": "O que são os principais clientes e produtos?", "k": "principais clientes produtos vendidos ranking venda", "a": "Os que mais pesam no resultado da seleção: quem mais compra e o que mais vende.\nClique em um produto e o painel inteiro se filtra por ele."}, {"g": "Competências", "q": "O que mostra a aba Competências?", "k": "competencias aba matriz unidades aderencia", "a": "Se a região tem a unidade certa para a indústria que mora ali.\nO painel cruza o que as indústrias fazem com o que cada unidade sabe ensinar."}, {"g": "Competências", "q": "O que é a matriz de competências?", "k": "matriz competencias setor unidade 28 setores", "a": "Uma tabela. De um lado, 28 setores da indústria. Do outro, as unidades do SENAI.\nCada ponto diz quem sabe fazer o quê. É o mapa do talento do sistema."}, {"g": "Competências", "q": "O que é competência de Referência?", "k": "referencia competencia estadual alcance prioridade", "a": "A unidade é a melhor do Estado naquele setor.\nAtende a própria região e as demais. Quando falta competência perto, é a Referência que resolve."}, {"g": "Competências", "q": "O que é competência Padrão?", "k": "padrao competencia territorio basica", "a": "A unidade atende o setor regularmente no próprio território.\nÉ o dia a dia da região. Não viaja o Estado, mas resolve onde está."}, {"g": "Competências", "q": "O que significa competência no território, em rede, lacuna e a validar?", "k": "direto rede lacuna validar territorio classificacao situacao cores verde azul laranja cinza", "a": "Quatro situações, quatro cores.\nVerde, no território: a unidade da região atende.\nAzul, em rede: uma Referência de outra região atende.\nLaranja, lacuna: ninguém tem a competência.\nCinza, a validar: a região ainda não tem matriz mapeada."}, {"g": "Competências", "q": "O que é lacuna de competência?", "k": "lacuna competencia vazio sem unidade", "a": "Existe indústria. Existe demanda. Não existe unidade preparada.\nÉ onde nasce uma nova oferta, uma parceria ou um investimento."}, {"g": "Competências", "q": "O que é a estrela de Especialização?", "k": "especializacao estrela vocacao concentracao quociente", "a": "É o sinal de vocação. A região concentra aquele setor pelo menos 1,5 vez mais do que a média do Estado, com no mínimo 10 indústrias.\nOnde há estrela, há identidade econômica."}, {"g": "Competências", "q": "O que é aderência da competência à vocação?", "k": "aderencia vocacao percentual barra", "a": "A barra responde: a competência da unidade combina com a vocação da região?\nQuanto mais verde, mais a unidade ensina o que a região precisa."}, {"g": "Oportunidades", "q": "O que são as bolhas do mapa de Oportunidades?", "k": "bolhas oportunidades mapa tamanho circulo", "a": "Cada bolha é um município com indústrias esperando.\nQuanto maior a bolha, maior a oportunidade. Clique para ver os detalhes."}, {"g": "Oportunidades", "q": "O que é uma oportunidade?", "k": "oportunidade significa industria sem atendimento", "a": "Uma indústria cadastrada que ainda não é cliente. Simples assim.\nO painel soma, separa por setor e mostra qual unidade pode atendê-la."}, {"g": "Oportunidades", "q": "Como o painel decide a prioridade de uma oportunidade?", "k": "prioridade oportunidade competencia unidades critério ordem", "a": "Pela competência das unidades.\nPrimeiro, onde a unidade da região atende direto. Depois, em rede. Depois, as lacunas. Por último, o que ainda precisa de validação."}, {"g": "Oportunidades", "q": "Posso ver por município ou por região?", "k": "municipios regioes grao agregar bolhas", "a": "Pode. No quadro de legenda do mapa, alterne entre Municípios e Regiões. Mesma informação, dois níveis de zoom."}, {"g": "100+", "q": "O que é o 100+?", "k": "100+ cem maiores contribuintes empresas", "a": "As 100 maiores contribuintes do sistema indústria, cruzadas com as vendas.\nPoucas empresas, muito resultado. Aqui está o relacionamento que mais importa."}, {"g": "100+", "q": "O que significa com venda e sem venda?", "k": "com venda sem venda ciano magenta bolha", "a": "Com venda, em ciano: já compra de nós.\nSem venda, em magenta: contribui para o sistema, mas ainda não compra. É a oportunidade mais quente do painel."}, {"g": "100+", "q": "O que é a contribuição média SENAI + SESI?", "k": "contribuicao media senai sesi valor", "a": "É o quanto a empresa contribui para o sistema.\nCompare com o que ela compra de volta. A diferença é o espaço para conversar."}, {"g": "100+", "q": "O que é o anel de aprendizagem?", "k": "aprendizagem anel matriculas cota jovem aprendiz", "a": "O anel marca a empresa que já tem aprendizes matriculados.\nO painel mostra matrículas, modalidade presencial ou EAD, e cruza com a venda."}, {"g": "100+", "q": "Como o 100+ é cruzado com vendas e aprendizagem?", "k": "cruzamento cnpj raiz oito digitos vendas aprendizagem", "a": "Pelo CNPJ raiz, os 8 primeiros dígitos.\nA matriz e todas as filiais viram uma única empresa. Sem duplicar, sem esquecer ninguém."}, {"g": "Prospecção", "q": "O que mostra a aba Prospecção?", "k": "prospeccao aba lista exportar planilha leads", "a": "A lista de quem procurar amanhã.\nVocê filtra, o painel monta, e a planilha sai pronta para a equipe comercial."}, {"g": "Prospecção", "q": "O que é a régua de relacionamento?", "k": "regua relacionamento leads novos recorrentes ex clientes", "a": "A história de cada indústria com a gente, em quatro capítulos.\nLeads: nunca atendidas.\nNovos: começaram em 2026.\nRecorrentes: compraram em 2025 e 2026.\nEx-clientes: compraram em 2025 e pararam."}, {"g": "Prospecção", "q": "O que é um lead?", "k": "lead significa prospect industria cadastrada sem atendimento", "a": "Uma indústria cadastrada que nunca comprou do SENAI nem do SESI.\nÉ o começo da conversa."}, {"g": "Prospecção", "q": "Qual a diferença entre novo, recorrente e ex-cliente?", "k": "novo recorrente ex cliente diferenca status", "a": "Novo: atendido somente em 2026.\nRecorrente: atendido em 2025 e em 2026.\nEx-cliente: atendido em 2025 e sem atendimento em 2026. Para ex-clientes, o desafio é reconquistar."}, {"g": "Prospecção", "q": "Como a régua se liga ao filtro Situação de atendimento?", "k": "situacao atendimento oportunidades ja atendidas regua liga", "a": "Elas andam juntas.\nEscolheu Leads? A situação vira Oportunidades.\nEscolheu Novos, Recorrentes ou Ex-clientes? Vira Já atendidas."}, {"g": "Prospecção", "q": "Como filtro por porte e setor?", "k": "porte setor segmento micro pequeno medio grande filtrar", "a": "No quadro Refine a lista. Porte vai de Micro a Médio/Grande. O setor se escolhe clicando no ranking de setores.\nA lista, o mapa e a planilha se ajustam na hora."}, {"g": "Prospecção", "q": "Como exporto a planilha?", "k": "exportar planilha xlsx excel baixar download", "a": "Um botão: Exportar indústrias (.xlsx).\nSai a lista exata dos seus filtros, com prioridade, município, setor, CNPJ, contato, porte e relacionamento. Funciona quando o painel está aberto no Claude."}, {"g": "Prospecção", "q": "Quais são as prioridades Direto, Em rede, Lacuna e A validar?", "k": "prioridade direto rede lacuna validar prospeccao", "a": "É a ordem de abordagem.\nDireto: a unidade da região atende. Vá primeiro.\nEm rede: uma Referência atende.\nLacuna: falta competência.\nA validar: falta mapear a região."}, {"g": "Método", "q": "Como os municípios foram divididos entre as regiões?", "k": "divisao regioes criterio metodologia premissas como foi feita", "a": "Por três critérios: o raio de 100 km das unidades da capital, a manutenção das regiões já consolidadas e a base da Unidigital para o que ficou longe.\nO resultado: 246 municípios, 16 regiões, nenhum sem atendimento."}, {"g": "Método", "q": "O painel mostra vendas de quais anos?", "k": "vendas anos periodo 2025 2026 cobertura", "a": "2025 e 2026, de SESI e SENAI, somadas por CNPJ.\nTodo o valor entra no mapa. Quando o município do cliente não é conhecido, ele fica na sede da unidade que vendeu."}, {"g": "Método", "q": "Posso compartilhar o painel?", "k": "compartilhar link publico github enviar", "a": "Pode. O painel é um arquivo único. Publicado no GitHub Pages, qualquer pessoa abre com um link, sem instalar nada."}, {"g": "Assistente", "q": "O que o assistente sabe responder?", "k": "assistente voz microfone jarvis perguntar comando", "a": "Fale ou digite. Ele sabe de perfil, potencial, atendimentos, regiões, competências, 100+ e leads.\nA resposta aparece em um cartão, o mapa se ajusta e a voz resume."}];
+var FGT={"Visão geral":["abr","perfil"],"Perfil":["abr","perfil"],"Indústrias":["opp","ind"],"Competências":["abr","comp"],"Oportunidades":["opp","ind"],"100+":["top","top"],"Prospecção":["opp","pros"],"Método":null,"Assistente":null};
+
+function ftoks(e){return e._t||(e._t=norm(e.k).split(/\s+/).filter(function(w){return w.length>=3}))}
+function faqFind(n){
+  var ex=null,best=null,bs=0;
+  FAQ.forEach(function(e){
+    if(norm(e.q).replace(/[?!.,;]/g," ").trim()===n.trim()){ex=e;return}
+    var s=0;ftoks(e).forEach(function(w){if(has(n,w)||(w.length>=6&&n.indexOf(w.slice(0,w.length-1))>-1))s++});
+    if(s>bs){bs=s;best=e}
+  });
+  return ex?{e:ex,s:99}:{e:best,s:bs};
+}
+function aFaq(e){
+  var nv=FGT[e.g];if(nv){if(S.view!==nv[0])setView(nv[0]);S.tab=nv[1];tabChanged=true;update(false)}
+  var rel=FAQ.filter(function(x){return x.g===e.g&&x!==e}).slice(0,3);
+  show(e.q,e.g,e.a.split("\n").map(function(p){return '<p class="jf">'+esc(p)+'</p>'}).join("")+(rel.length?'<div class="jh">Veja também</div><div class="jtags">'+rel.map(function(x){return '<span data-q="'+esc(x.q)+'">'+esc(x.q)+'</span>'}).join("")+'</div>':""),e.q.replace(/\?$/,"")+". "+e.a.replace(/\n/g," "));
+}
+function aFaqList(){
+  var g={};FAQ.forEach(function(e){(g[e.g]=g[e.g]||[]).push(e)});
+  show("Perguntas frequentes",FAQ.length+" perguntas sobre todos os blocos do painel",Object.keys(g).map(function(k){return '<div class="jh">'+esc(k)+'</div><div class="jtags">'+g[k].map(function(e){return '<span data-q="'+esc(e.q)+'">'+esc(e.q)+'</span>'}).join("")+'</div>'}).join(""),"Aqui estão as perguntas frequentes. Toque em uma para ouvir a resposta.");
+}
+/* ---- respostas ---- */
+function aPerfil(E){
+  reset(E);nav("abr","perfil");
+  var l=current(),a=agg(l),t=scope(E);
+  var top=l.slice().sort(function(x,y){return y.pop-x.pop}).slice(0,5);
+  var body='<div class="jg">'+K("População 2022",fmt(a.pop))+K("Estimativa 2026",fmt(a.est))+K("PIB 2023",money(a.pib).v+" "+money(a.pib).u)+K("PIB per capita","R$ "+fmt(a.pc))+K("Empresas 2024",fmt(a.emp))+K("Alfabetização",fmt(a.alf,1)+"%")+'</div>'+(l.length>1?'<div class="jh">Maiores municípios</div>'+ROWS(top.map(function(m){return {l:m.n,n:m.pop,t:fmt(m.pop)}})):'');
+  show(t,l.length+(l.length===1?" município":" municípios")+" · perfil IBGE",body,t+" tem "+l.length+(l.length===1?" município":" municípios")+" e "+fmt(a.pop)+" habitantes no Censo 2022. O PIB é de "+sayMoney(a.pib)+", com PIB per capita de "+fmt(a.pc)+" reais e "+fmt(a.emp)+" empresas.");
+}
+function aPot(E,mode){
+  reset(E);nav("opp","ind");var l=current(),A=indAgg(l),t=scope(E),sn=E.setor?" · "+setorName(E.setor):"";
+  var cl=A.cls,tot=cl.direto+cl.rede+cl.lacuna+cl.validar;
+  var tops=Object.keys(A.setores).map(function(k){return {id:+k,o:A.setores[k]}}).sort(function(a,b){return b.o.cad-a.o.cad}).slice(0,5);
+  var per=A.per.slice().sort(function(a,b){return (mode==="atd"?b.atd-a.atd:(b.cad-b.atd)-(a.cad-a.atd))}).slice(0,5);
+  var body='<div class="jg">'+K("Indústrias cadastradas",fmt(A.cad))+K("Atendidas "+entLabel(),fmt(A.atd),fmt(A.pen,1)+"% de penetração")+K("Oportunidades",fmt(A.opp),"sem atendimento")+K("Valor vendido",E.setor?"—":money(A.vend).v+" "+money(A.vend).u)+K("Municípios com atendimento",fmt(A.mAtd),"de "+fmt(A.mCad))+K("Competência no território",fmt(cl.direto),tot?fmt(cl.direto/tot*100,0)+"% das oportunidades":"")+'</div>';
+  if(!E.setor&&tops.length)body+='<div class="jh">Setores com mais indústrias</div>'+ROWS(tops.map(function(s){return {l:setorName(s.id),n:s.o.cad,t:fmt(s.o.cad)+" · "+fmt(s.o.cad?s.o.atd/s.o.cad*100:0,0)+"%",q:"competência em "+setorName(s.id)+(E.reg?" "+E.reg:"")}}));
+  if(l.length>1)body+='<div class="jh">'+(mode==="atd"?"Municípios com mais atendimentos":"Municípios com mais oportunidades")+'</div>'+ROWS(per.map(function(o){return {l:o.m.n,n:mode==="atd"?o.atd:o.cad-o.atd,t:fmt(mode==="atd"?o.atd:o.cad-o.atd),c:mode==="atd"?"#6fbf55":"#f3c25b"}}));
+  var say=mode==="atd"?
+    t+sn+": o "+entLabel()+" atendeu "+fmt(A.atd)+" das "+fmt(A.cad)+" indústrias cadastradas, uma penetração de "+fmt(A.pen,1)+" por cento"+(E.setor?"":", com "+sayMoney(A.vend)+" vendidos")+", em "+fmt(A.mAtd)+" municípios."
+    :t+sn+" tem "+fmt(A.cad)+" indústrias cadastradas, das quais "+fmt(A.opp)+" ainda sem atendimento do "+entLabel()+". "+(tot?"Dessas oportunidades, "+fmt(cl.direto)+" têm competência no território, "+fmt(cl.rede)+" em rede e "+fmt(cl.lacuna)+" são lacuna.":"");
+  show(t+sn,(mode==="atd"?"Atendimentos":"Potencial")+" · "+entLabel()+" · 2025–2026",body,say);
+}
+function aComp(E){
+  reset(E);nav("abr","comp");var t=scope(E),body="",say="";
+  var L={R:"Referência",P:"Padrão"};
+  if(E.setor){
+    var sn=setorName(E.setor),us=CP.units.filter(function(u){return lvlOf(E.setor,u)});
+    var rows=CP.units.map(function(u){var l=lvlOf(E.setor,u);return {l:UNAME[u]||u,n:l==="R"?2:(l==="P"?1:0.15),t:l?L[l]:"sem competência",c:l==="R"?"#164194":(l==="P"?"#8fa8e0":"#d9e0ee")}});
+    body+=ROWS(rows);
+    say=sn+": ";
+    var ref=refUnits(E.setor).map(function(u){return UNAME[u]||u}),pad=us.filter(function(u){return lvlOf(E.setor,u)==="P"}).map(function(u){return UNAME[u]||u});
+    say+=ref.length?"unidades de referência: "+ref.join(", ")+". ":"nenhuma unidade de referência. ";
+    if(pad.length)say+="Competência padrão: "+pad.join(", ")+". ";
+    if(!us.length)say+="Nenhuma unidade mapeada tem essa competência: é uma lacuna. ";
+    if(E.reg){var c=clsOf(E.reg,E.setor);body='<div class="jg">'+K("Situação em "+E.reg,CLS[c].n,CLS[c].d)+'</div>'+body;say+="Na região de "+E.reg+": "+CLS[c].n.toLowerCase()+". "}
+    show(sn,"Competência das unidades"+(E.reg?" · "+E.reg:""),body,say);return;
+  }
+  if(E.unit){
+    var un=UNAME[E.unit]||E.unit,ss=CP.setores.filter(function(s){return s.id&&lvlOf(s.id,E.unit)});
+    var R=ss.filter(function(s){return lvlOf(s.id,E.unit)==="R"}),P=ss.filter(function(s){return lvlOf(s.id,E.unit)==="P"});
+    var rg=Object.keys(CP.regUnits).filter(function(r){return CP.regUnits[r].indexOf(E.unit)>-1});
+    body='<div class="jg">'+K("Setores de Referência",R.length)+K("Setores Padrão",P.length)+K("Região",rg.join(", ")||"—")+'</div><div class="jh">Referência (alcance estadual)</div><div class="jtags">'+(R.map(function(s){return '<span data-q="competência em '+esc(s.nome)+'">'+esc(s.nome)+'</span>'}).join("")||"—")+'</div><div class="jh">Padrão (território)</div><div class="jtags">'+(P.map(function(s){return '<span>'+esc(s.nome)+'</span>'}).join("")||"—")+'</div>';
+    say="A unidade "+un+" tem "+R.length+" setores de referência"+(R.length?": "+R.slice(0,6).map(function(s){return s.nome}).join(", ")+(R.length>6?" e outros":""):"")+" e "+P.length+" de competência padrão.";
+    show(un,"Competências da unidade"+(rg.length?" · "+rg.join(", "):""),body,say);return;
+  }
+  var l=current(),regs=regionsOf(l),units=[];regs.forEach(function(r){(CP.regUnits[r]||[]).forEach(function(u){if(units.indexOf(u)<0)units.push(u)})});
+  var A=indAgg(l),cl=A.cls;
+  body='<div class="jg">'+K("Unidades",units.length||"—",units.map(function(u){return UNAME[u]||u}).join(", "))+K("Competência no território",fmt(cl.direto))+K("Em rede",fmt(cl.rede))+K("Lacuna",fmt(cl.lacuna))+'</div>';
+  var sref=CP.setores.filter(function(s){return s.id&&units.some(function(u){return lvlOf(s.id,u)==="R"})});
+  if(sref.length)body+='<div class="jh">Setores de Referência nas unidades</div><div class="jtags">'+sref.map(function(s){return '<span data-q="competência em '+esc(s.nome)+' '+esc(regs[0])+'">'+esc(s.nome)+'</span>'}).join("")+'</div>';
+  say=t+(units.length?" tem "+units.length+(units.length===1?" unidade":" unidades")+": "+units.map(function(u){return UNAME[u]||u}).join(", ")+". ":" não tem unidade própria mapeada. ")+"Entre as oportunidades, "+fmt(cl.direto)+" indústrias têm competência no território, "+fmt(cl.rede)+" são atendidas em rede e "+fmt(cl.lacuna)+" são lacuna de competência.";
+  show(t,"Competências e unidades",body,say);
+}
+function aMun(E){
+  if(E.mun){
+    reset(E);nav("abr","perfil");var m=E.mun,us=Object.keys(UNITS).filter(function(u){return UNITS[u].regions.indexOf(m.r)>-1}).map(function(u){return UNITS[u].label});
+    show(m.n,"Município · "+m.r,'<div class="jg">'+K("Região de abrangência",m.r)+K("Unidades da região",us.join(", ")||"—")+K("População 2022",fmt(m.pop))+K("PIB 2023",money(m.pib).v+" "+money(m.pib).u)+'</div>',m.n+" pertence à região de abrangência de "+m.r+(us.length?", atendida por "+us.join(", "):"")+".");
+    return;
+  }
+  if(E.unit){var rg=Object.keys(CP.regUnits).filter(function(r){return CP.regUnits[r].indexOf(E.unit)>-1});
+    show(UNAME[E.unit]||E.unit,"Abrangência da unidade",'<div class="jtags">'+rg.map(function(r){return '<span data-q="municípios de '+esc(r)+'">'+esc(r)+'</span>'}).join("")+'</div>',"A unidade "+(UNAME[E.unit]||E.unit)+" atende a região "+rg.join(" e ")+".");return}
+  if(!E.reg){var cnt={};munis.forEach(function(m){cnt[m.r]=(cnt[m.r]||0)+1});var it=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]});
+    reset(E);nav("abr","perfil");
+    show("Regiões de abrangência",munis.length+" municípios em "+it.length+" regiões",ROWS(it.map(function(r){return {l:r,n:cnt[r],t:cnt[r],q:"municípios de "+r,c:COLORS[r]&&COLORS[r].charAt(0)==="#"?COLORS[r]:"#5a86c9"}})),"O Estado tem "+munis.length+" municípios em "+it.length+" regiões de abrangência. A maior é "+it[0]+", com "+cnt[it[0]]+" municípios.");return}
+  reset(E);nav("abr","perfil");var l=current().slice().sort(function(a,b){return b.pop-a.pop});
+  show(scope(E),l.length+" municípios",'<div class="jtags">'+l.map(function(m){return '<span data-q="perfil de '+esc(m.n)+'">'+esc(m.n)+'</span>'}).join("")+'</div>',scope(E)+" tem "+l.length+" municípios. Os maiores são "+l.slice(0,5).map(function(m){return m.n}).join(", ")+".");
+}
+function aTop(E){
+  reset(E);nav("top","top");var l=current(),set={};l.forEach(function(m){set[m.c]=1});
+  var t=scope(E),it=TOP.filter(function(x){return set[x.m]}).slice(0,6);
+  var sem=TOP.filter(function(x){return set[x.m]&&x.st==="Sem venda"}).length,all=TOP.filter(function(x){return set[x.m]}).length;
+  var body='<div class="jg">'+K("No 100+",all)+K("Sem venda",sem,"oportunidade de venda")+'</div>'+(it.length?'<div class="jh">Maiores contribuintes</div>'+ROWS(it.map(function(x){return {l:"#"+x.p+" "+tcase(x.n),n:x.ct,t:mv(x.ct),c:x.st==="Sem venda"?"#d6247f":"#0aa5c2"}})):'<p class="js">Nenhuma empresa do 100+ nesta seleção.</p>');
+  show("100+ · "+t,"Maiores contribuintes",body,all?t+" tem "+all+" das 100 maiores contribuintes"+(sem?", sendo "+sem+" sem venda do SENAI e SESI":"")+". "+(it[0]?"A maior é "+tcase(it[0].n)+", na posição "+it[0].p+".":""):"Não há empresas do 100+ em "+t+".");
+}
+function aLead(E,tries){
+  tries=tries||0;reset(E);nav("opp","pros");
+  if(PRS!=="ready"){loadPros();if(tries<25)return setTimeout(function(){aLead(E,tries+1)},300);show("Prospecção","","<p class='js'>A base de indústrias ainda está carregando. Tente de novo em instantes.</p>","A base de indústrias ainda está carregando.");return}
+  var C=prosCalc(),R=C.byR,t=scope(E);
+  var body='<div class="jg">'+K("Leads",fmt(R.lead),"sem nenhum atendimento")+K("Novos",fmt(R.novo),"atendidos só em 2026")+K("Recorrentes",fmt(R.rec),"2025 e 2026")+K("Ex-clientes",fmt(R.ex),"sem atendimento em 2026")+'</div><div class="jh">Oportunidades por prioridade</div>'+ROWS(["direto","rede","lacuna","validar"].map(function(k){return {l:CLS[k].n,n:C.byP[k],t:fmt(C.byP[k]),c:CLS[k].c}}))+'<p class="js">Use a aba Prospecção para filtrar por porte e setor e exportar a planilha.</p>';
+  show("Prospecção · "+t,entLabel(),body,t+" tem "+fmt(R.lead)+" leads, indústrias cadastradas sem nenhum atendimento. Há ainda "+fmt(R.novo)+" clientes novos, "+fmt(R.rec)+" recorrentes e "+fmt(R.ex)+" ex-clientes.");
+}
+function aRank(E,n){
+  reset({ent:E.ent,setor:E.setor});nav("abr","perfil");
+  var byM=/municip|cidade/.test(n),metric=/venda|vendid|faturamento|valor/.test(n)?"vend":/atendimento|atendid|cliente/.test(n)?"atd":/potencial|oportunidade/.test(n)?"opp":/industria|cadastrad/.test(n)?"cad":/pib|econom|riqueza/.test(n)?"pib":/municip.*(regiao|abrang)|quantidade de municipios|mais municipios/.test(n)?"qtd":"pop";
+  var MN={pop:"População",pib:"PIB",cad:"Indústrias cadastradas",atd:"Clientes atendidos",opp:"Oportunidades",vend:"Valor vendido",qtd:"Municípios"};
+  var groups={};munis.forEach(function(m){var k=byM?m.c:m.r;(groups[k]=groups[k]||[]).push(m)});
+  var rows=Object.keys(groups).map(function(k){var l=groups[k],a=agg(l),v;
+    if(metric==="pop")v=a.pop;else if(metric==="pib")v=a.pib;else if(metric==="qtd")v=l.length;
+    else{var A=indAgg(l);v=metric==="cad"?A.cad:metric==="atd"?A.atd:metric==="opp"?A.opp:A.vend}
+    return {k:k,l:byM?l[0].n:k,v:v,c:byM?COLORS[l[0].r]:COLORS[k]}}).sort(function(a,b){return /menor|ultim/.test(n)?a.v-b.v:b.v-a.v}).slice(0,byM?10:8);
+  var fm=function(v){return metric==="pib"||metric==="vend"?money(v).v+" "+money(v).u:fmt(v)};
+  var q=/menor|ultim/.test(n)?"Menores":"Maiores";
+  show(q+" "+(byM?"municípios":"regiões")+" · "+MN[metric],(metric==="atd"||metric==="opp"||metric==="vend"||metric==="cad"?entLabel()+" · ":"")+"Estado de Goiás",ROWS(rows.map(function(o){return {l:o.l,n:o.v,t:fm(o.v),c:o.c&&o.c.charAt(0)==="#"?o.c:"#5a86c9",q:(byM?"perfil de ":"potencial da região de ")+o.l}})),
+    q+" "+(byM?"municípios":"regiões")+" por "+MN[metric].toLowerCase()+": "+rows.slice(0,3).map(function(o,i){return (i+1)+"º "+o.l+", "+(metric==="pib"||metric==="vend"?sayMoney(o.v):fmt(o.v))}).join("; ")+".");
+}
+function aHelp(){
+  show("Assistente do mapa","Pergunte por voz ou texto",'<p class="js">Posso falar de perfil, potencial, atendimentos, abrangência, competências das unidades, 100+ e leads. Também explico cada conceito do painel. Toque em um exemplo:</p><div class="jtags">'+EX.map(function(e){return '<span data-q="'+esc(e)+'">'+esc(e)+'</span>'}).join("")+'<span class="all" data-q="perguntas frequentes">Ver todas as perguntas frequentes</span></div>',"Posso responder sobre perfil, potencial, atendimentos, regiões de abrangência, competências das unidades, os cem maiores contribuintes e leads. Experimente perguntar: qual o potencial da região de Catalão?");
+}
+function ask(q){
+  q=String(q||"").trim();if(!q)return;
+  $("#jvin").value=q;
+  if(!ready()){show("Carregando","","<p class='js'>Os dados ainda estão carregando. Tente novamente em instantes.</p>","Os dados ainda estão carregando.");return}
+  var n=norm(q).replace(/[?!.,;]/g," "),E=entities(n);
+  try{
+  var fq=faqFind(n);
+  if(fq.s===99)return aFaq(fq.e);
+  if(/perguntas frequentes|todas as perguntas|o que posso perguntar/.test(n))return aFaqList();
+  if(/o que (e|sao|significa|quer dizer)|significa|qual a diferenca|para que serve|como funciona|como (calcula|le|uso|usar)|explique|explica|por que/.test(n)&&fq.s>=2)return aFaq(fq.e);
+  if(/ajuda|o que (voce|vc)|exemplo|comandos/.test(n))return aHelp();
+  if(/contribuinte|100\+|cem maiores|principais (clientes|empresas)|maiores empresas/.test(n))return aTop(E);
+  if(/(maior|maiores|menor|menores|ranking|mais|top)\b/.test(n)&&!E.mun&&!E.reg&&!E.setor&&!E.unit&&!/lead/.test(n))return aRank(E,n);
+  if(/\blead|prospec|recorrente|ex.?cliente|novos clientes/.test(n))return aLead(E);
+  if(/(quais|quantos|lista|listar|quais sao).*(municipio|cidade)|abrangencia|faz parte|pertence|em qual regiao|que regiao|regioes de|municipios de/.test(n)&&!/competenc/.test(n))return aMun(E);
+  if(/competenc|referencia|quem atende|quem tem|capacit|curso|unidades? (de|da|do)/.test(n)||(E.setor&&!/atendimento|venda|potencial|oportunidade/.test(n))||(E.unit&&!/atendimento|venda/.test(n)))return aComp(E);
+  if(/atendimento|atendid|cliente|venda|vendid|vendeu|vendas|faturamento|valor vendido/.test(n))return aPot(E,"atd");
+  if(/potencial|oportunidade|industria|cadastrad|penetracao|demanda/.test(n))return aPot(E,"pot");
+  if(/populac|habitant|pib|econom|renda|perfil|densidade|area|tamanho|empresas/.test(n)||E.mun||E.reg)return aPerfil(E);
+  if(fq.s>=2)return aFaq(fq.e);
+  aHelp();
+  }catch(err){show("Não consegui responder","","<p class='js'>Algo deu errado ao montar essa resposta. Tente reformular a pergunta.</p>","Não consegui responder a essa pergunta. Tente reformular.");if(window.console)console.error(err)}
+}
+/* ---- interface ---- */
+function build(){
+  var col=document.querySelector(".mapcol");if(!col)return;
+  var d=document.createElement("div");d.id="jv";
+  d.innerHTML='<button type="button" id="jvbtn" aria-label="Abrir assistente do mapa" title="Assistente do mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Assistente</span></button>'+
+   '<div id="jvp" role="dialog" aria-label="Assistente do mapa" hidden><div class="jhd"><b>Assistente do mapa</b><span><button type="button" id="jvsp" aria-pressed="true" title="Resposta em áudio">Áudio</button><button type="button" id="jvx" aria-label="Fechar">×</button></span></div>'+
+   '<div class="jvr"><label for="jvvoice">Voz</label><select id="jvvoice"></select><button type="button" id="jvtest">Ouvir</button></div><div class="jin"><input id="jvin" type="text" placeholder="Pergunte ou toque no microfone" autocomplete="off"><button type="button" id="jvmic" aria-label="Falar" title="Falar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" id="jvgo">Perguntar</button></div>'+
+   '<div id="jvans"></div></div>';
+  col.appendChild(d);
+  var P=$("#jvp");
+  fillVoices();$("#jvvoice").onchange=function(){try{localStorage.setItem("jvvoice",this.value)}catch(e){}speak("Olá! Eu sou a voz do assistente do mapa de abrangência do SENAI Goiás.")};$("#jvtest").onclick=function(){speak("Olá! Eu sou a voz do assistente do mapa de abrangência do SENAI Goiás.")};
+  function toggle(o){JV.open=o===undefined?!JV.open:o;P.hidden=!JV.open;$("#jvbtn").setAttribute("aria-expanded",JV.open);if(JV.open){if(!ANS)aHelp.call(null)||0;$("#jvin").focus()}else{try{speechSynthesis.cancel()}catch(e){}}}
+  $("#jvbtn").onclick=function(){toggle()};$("#jvx").onclick=function(){toggle(false)};
+  $("#jvgo").onclick=function(){ask($("#jvin").value)};
+  $("#jvin").addEventListener("keydown",function(e){if(e.key==="Enter")ask(this.value)});
+  $("#jvsp").onclick=function(){JV.speak=!JV.speak;this.setAttribute("aria-pressed",JV.speak);if(!JV.speak){try{speechSynthesis.cancel()}catch(e){}}else if(ANS)speak(ANS.say)};
+  P.addEventListener("click",function(e){var t=e.target.closest("[data-q]");if(t)ask(t.dataset.q)});
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$("#jvmic");
+  if(!SR){mic.disabled=true;mic.title="Reconhecimento de voz indisponível neste navegador: digite a pergunta"}
+  mic.onclick=function(){
+    if(!SR)return;
+    if(JV.listening&&JV.rec){JV.rec.stop();return}
+    try{speechSynthesis.cancel()}catch(e){}
+    var go=function(){startRec()};
+    if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){st.getTracks().forEach(function(t){t.stop()});go()},function(){
+        show("Microfone bloqueado","","<p class='js'>O navegador não liberou o microfone. Clique no cadeado ao lado do endereço da página, escolha Permitir para o microfone e toque no botão de novo. Se estiver na prévia do Claude, abra o link público do painel. Enquanto isso, você pode digitar a pergunta.</p>","O microfone está bloqueado. Libere nas configurações do navegador, ou digite a pergunta.")})}
+    else go();
+    return;
+  };
+  function startRec(){
+    var r=new SR();r.lang="pt-BR";r.interimResults=true;r.maxAlternatives=1;JV.rec=r;var fin="";
+    r.onstart=function(){JV.listening=true;mic.classList.add("on");$("#jvin").placeholder="Ouvindo…"};
+    r.onresult=function(e){var t="";for(var i=e.resultIndex;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=t}$("#jvin").value=t;if(e.results[e.results.length-1].isFinal)fin=t};
+    r.onerror=function(e){JV.listening=false;mic.classList.remove("on");$("#jvin").placeholder="Pergunte ou toque no microfone";if(e.error==="not-allowed"||e.error==="service-not-allowed")show("Microfone bloqueado","","<p class='js'>O navegador não liberou o microfone neste local. Digite a pergunta ou permita o microfone nas configurações do site.</p>","O microfone está bloqueado. Digite a pergunta.")};
+    r.onend=function(){JV.listening=false;mic.classList.remove("on");$("#jvin").placeholder="Pergunte ou toque no microfone";var q=fin||$("#jvin").value;if(q&&fin)ask(q)};
+    try{r.start()}catch(e){}
+  };
+  window.addEventListener("keydown",function(e){if(e.key==="Escape"&&JV.open&&document.activeElement&&document.activeElement.id==="jvin")toggle(false)});
+  JV.toggle=toggle;
+}
+build();
+})();
+
 function start(rows,mt){
   munis=rows;meta=mt;
   munis.forEach(function(m){byCode[m.c]=m;byName[m.n]=m;GOPIB+=m.pib;GOPOP+=m.pop});
